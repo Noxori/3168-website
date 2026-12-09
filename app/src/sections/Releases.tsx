@@ -83,14 +83,14 @@ export default function Releases() {
                       <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
                         {release.type}
                       </span>
-                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/35 tabular-nums">
+                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/55 tabular-nums">
                         {release.year}
                       </span>
                     </div>
                     <h3 className="font-display mt-3 text-3xl leading-none text-white md:text-4xl">
                       {release.title}
                     </h3>
-                    <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">
+                    <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">
                       {release.artist}
                     </p>
 
@@ -123,7 +123,7 @@ export default function Releases() {
         </div>
 
         <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2" y={24}>
-          <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/40">
+          <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/55">
             Available on all streaming platforms<span className="text-gold">.</span>
           </p>
           <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/25">

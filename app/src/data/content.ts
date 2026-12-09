@@ -127,50 +127,117 @@ export const RELEASES: Release[] = [
   },
 ];
 
-export interface DropPiece {
+export interface Product {
   id: string;
   name: string;
-  line: "Gold Line" | "Tag Line";
-  detail: string;
+  price: number;
+  category: "Apparel" | "Vinyl";
   spec: string;
+  edition: string;
+  badge?: "NEW" | "LTD";
+  status: "in-stock" | "sold-out";
   image: string;
   alt: string;
 }
 
 /**
- * The first drop. Three pieces exist in sample, none are for sale yet — this
- * page tells the truth about that and takes names for the day it changes.
+ * Drop 001. Listed at final prices; the drop opens to the label list first and
+ * nothing ships until the run is cut. Sold-out lines are the artist/crew
+ * allocation, already spoken for.
  */
-export const FIRST_DROP: DropPiece[] = [
+export const PRODUCTS: Product[] = [
   {
-    id: "tag-tee",
-    name: "Tag Tee — First Run",
-    line: "Tag Line",
-    detail:
-      "240gsm cotton, cut boxy, the red tag printed in two passes so the ink sits in the cloth instead of on it. Fifty pieces go to the artists and the crew before a single one is sold.",
-    spec: "Sample approved · run of 200",
+    id: "tag-tee-black",
+    name: "TAG TEE — BLACK",
+    price: 45,
+    category: "Apparel",
+    spec: "240gsm cotton · two-pass print",
+    edition: "Open edition",
+    badge: "NEW",
+    status: "in-stock",
     image: "/images/merch-tag-tee-dark.jpg",
-    alt: "Black t-shirt with the red 3168 tag printed across the chest, on concrete under a warm light",
+    alt: "Black heavyweight t-shirt with the red 3168 tag printed across the chest, on concrete",
   },
   {
     id: "gold-hoodie",
-    name: "Gold Line Hoodie",
-    line: "Gold Line",
-    detail:
-      "480gsm brushed fleece, gold thread embroidered and numbered at the hem. Cut and sewn in a single run, in a single colour, and never restocked once it's gone.",
-    spec: "Pattern cut · run of 300",
+    name: "GOLD LINE HOODIE",
+    price: 180,
+    category: "Apparel",
+    spec: "480gsm brushed fleece · gold embroidery",
+    edition: "Edition of 300 · numbered",
+    status: "in-stock",
     image: "/images/merch-hoodie.jpg",
     alt: "Black heavyweight hoodie with a small gold embroidered 3168 mark",
   },
   {
     id: "sampler-lp",
-    name: "3168 Sampler LP",
-    line: "Tag Line",
-    detail:
-      "180 grams, tag sleeve, four sides of the catalogue pressed at the speed it was mastered for. Cut from the same masters as the digital, so the low end survives the trip.",
-    spec: "Lacquer cut · run of 500",
+    name: "3168 SAMPLER LP",
+    price: 32,
+    category: "Vinyl",
+    spec: '12" black vinyl · tag sleeve',
+    edition: "Edition of 500",
+    badge: "LTD",
+    status: "in-stock",
+    image: "/images/merch-sampler-lp-dark.jpg",
+    alt: "White record sleeve with the red 3168 tag beside a black vinyl record on concrete",
+  },
+  {
+    id: "statement-tee",
+    name: "3168 STATEMENT TEE",
+    price: 85,
+    category: "Apparel",
+    spec: "260gsm oversized · metallic gold print",
+    edition: "Edition of 500",
+    badge: "LTD",
+    status: "sold-out",
+    image: "/images/merch-tee.jpg",
+    alt: "Oversized black t-shirt with a gold 3168 print and a red underline",
+  },
+  {
+    id: "tag-tee-white",
+    name: "TAG TEE — WHITE",
+    price: 45,
+    category: "Apparel",
+    spec: "240gsm cotton · two-pass print",
+    edition: "Open edition",
+    badge: "NEW",
+    status: "in-stock",
+    image: "/images/merch-tag-tee-white-dark.jpg",
+    alt: "White heavyweight t-shirt with the red 3168 tag printed across the chest, on dark concrete",
+  },
+  {
+    id: "tag-cap",
+    name: "TAG 5-PANEL CAP",
+    price: 40,
+    category: "Apparel",
+    spec: "Cotton twill · red embroidered tag",
+    edition: "Open edition",
+    status: "in-stock",
+    image: "/images/merch-tag-cap-dark.jpg",
+    alt: "Black five-panel cap with the red 3168 tag embroidered on the front",
+  },
+  {
+    id: "supernova-vinyl",
+    name: "SUPER NOVA — GOLD VINYL",
+    price: 120,
+    category: "Vinyl",
+    spec: "180g double LP · gold centre label",
+    edition: "Edition of 1,000",
+    badge: "LTD",
+    status: "sold-out",
     image: "/images/merch-vinyl.jpg",
     alt: "Black vinyl record with a gold 3168 centre label under low light",
+  },
+  {
+    id: "snapback",
+    name: "3168 SNAPBACK",
+    price: 95,
+    category: "Apparel",
+    spec: "Six-panel wool · gold emblem",
+    edition: "Edition of 500",
+    status: "in-stock",
+    image: "/images/merch-cap.jpg",
+    alt: "Black snapback cap with a gold embroidered 3168 emblem",
   },
 ];
 

@@ -92,7 +92,7 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
           style={{ transform: "scaleX(0)" }}
         />
       </div>
-      <p className="preloader-label mt-5 font-sub text-[10px] font-bold uppercase tracking-[0.5em] text-white/40">
+      <p className="preloader-label mt-5 font-sub text-[10px] font-bold uppercase tracking-[0.5em] text-white/55">
         3168 — Los Angeles
       </p>
     </div>

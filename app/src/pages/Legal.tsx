@@ -228,7 +228,7 @@ export default function Legal() {
         </div>
 
         <div className="mt-16 border-t border-coal-line pt-8">
-          <p className="font-sub text-[11px] uppercase tracking-[0.2em] text-white/40">
+          <p className="font-sub text-[11px] uppercase tracking-[0.2em] text-white/55">
             © {new Date().getFullYear()} 3168 Label. All rights reserved.
           </p>
         </div>

@@ -10,7 +10,7 @@ interface HeroProps {
 
 export default function Hero({ started, onSceneReady }: HeroProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HeroSceneHandle | null>(null);
   const startedRef = useRef(false);
   // decided during the first render, before any canvas exists
@@ -28,8 +28,16 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
 
   /* ---------------------------------------------------------------- 3D stage */
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    // a fresh canvas per mount: a stale WebGL context can never share it
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    canvas.style.touchAction = "pan-y";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    stage.appendChild(canvas);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -42,7 +50,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
     // three.js is code-split: the page paints before the stage exists
     let handle: HeroSceneHandle | null = null;
     let cancelled = false;
-    import("@/three/heroScene")
+    void import("@/three/heroScene")
       .then(({ createHeroScene }) => {
         if (cancelled) return;
         handle = createHeroScene(canvas, { reducedMotion: reduced, onReady: onSceneReady });
@@ -51,6 +59,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
         if (cancelled) handle.dispose();
       })
       .catch(() => onSceneReady());
+
 
     // pause the loop while the hero is off screen — phones stay cool
     const io = new IntersectionObserver(
@@ -78,6 +87,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
       window.removeEventListener("scroll", onScroll);
       handle?.dispose();
       sceneRef.current = null;
+      canvas.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -144,13 +154,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
     >
       {/* concrete room, stage lights, gold-leaf mark */}
       <div className="absolute inset-x-0 top-0 h-[58%] [@media(max-height:740px)_and_(max-width:767px)]:h-[46%] md:inset-0 md:h-auto" aria-hidden="true">
-        {webglOk && (
-          <canvas
-            ref={canvasRef}
-            className="h-full w-full"
-            style={{ display: "block", touchAction: "pan-y" }}
-          />
-        )}
+        {webglOk && <div ref={stageRef} className="h-full w-full" />}
         {!webglOk && (
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(214,180,95,0.16),transparent_60%),radial-gradient(ellipse_at_50%_100%,rgba(255,26,16,0.08),transparent_55%)]" />
         )}
@@ -172,10 +176,10 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
 
           <h1 className="font-display leading-[0.88] text-white">
             <span className="mask-line hero-line">
-              <span className="text-[clamp(2.6rem,8.2vw,7.2rem)]">BUILT FROM CONCRETE.</span>
+              <span className="text-[clamp(2.4rem,7.2vw,6.4rem)]">BUILT FROM CONCRETE.</span>
             </span>
             <span className="mask-line hero-line">
-              <span className="text-[clamp(2.6rem,8.2vw,7.2rem)]">
+              <span className="text-[clamp(2.4rem,7.2vw,6.4rem)]">
                 FINISHED IN <span className="text-outline-gold">GOLD</span>
                 <span className="text-blood">.</span>
               </span>
@@ -208,13 +212,13 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
 
           {/* editorial rule + index — the museum label under the piece */}
           <div className="hero-meta mt-10 hidden items-center gap-8 border-t border-white/10 pt-5 opacity-0 md:flex">
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/35">
+            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
               Est. 3168 — South Central, LA
             </span>
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/35">
+            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
               Four artists
             </span>
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/35">
+            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
               Twelve releases
             </span>
             <span className="ml-auto font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold/80">
@@ -230,7 +234,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
         aria-hidden="true"
       >
         <div className="flex flex-col items-center gap-2">
-          <span className="font-sub text-[9px] font-bold uppercase tracking-[0.4em] text-white/40">
+          <span className="font-sub text-[9px] font-bold uppercase tracking-[0.4em] text-white/55">
             Scroll
           </span>
           <span className="block h-9 w-px overflow-hidden bg-white/12">

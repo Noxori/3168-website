@@ -182,7 +182,7 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <p className="mobile-nav-item absolute bottom-10 left-8 font-sub text-[11px] uppercase tracking-[0.3em] text-white/40">
+        <p className="mobile-nav-item absolute bottom-10 left-8 font-sub text-[11px] uppercase tracking-[0.3em] text-white/55">
           3168 Label — Worldwide
         </p>
       </div>
