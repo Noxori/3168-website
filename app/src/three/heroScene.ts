@@ -251,13 +251,13 @@ export function createHeroScene(
   const { map: concreteMap, rough: concreteRough } = concreteMaps();
 
   const slabGroup = new THREE.Group();
-  const rest = { x: isSmall ? 0 : 2.95, y: isSmall ? -0.55 : 0.8, ry: isSmall ? -0.12 : -0.38 };
+  const rest = { x: isSmall ? 0 : 2.95, y: isSmall ? -0.6 : 0.8, ry: isSmall ? -0.12 : -0.38 };
   slabGroup.position.set(rest.x, rest.y, 0);
   slabGroup.rotation.y = rest.ry;
   scene.add(slabGroup);
 
   const slabW = isSmall ? 5.2 : 4.8;
-  const slabH = isSmall ? 3.3 : 3.2;
+  const slabH = isSmall ? 6.4 : 3.2;
 
   const slab = new THREE.Mesh(
     new THREE.BoxGeometry(slabW, slabH, 0.42),

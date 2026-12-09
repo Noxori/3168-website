@@ -156,7 +156,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
         )}
         {/* legibility scrims */}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/45" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black to-transparent md:hidden" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black via-black/80 to-transparent md:hidden" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_25%,rgba(0,0,0,0.72)_100%)]" />
         <div className="absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-black via-black/55 to-transparent md:block" />
       </div>
