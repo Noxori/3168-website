@@ -2,6 +2,13 @@ import { RELEASES } from "@/data/content";
 import Marquee from "@/components/Marquee";
 import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
 import PlayButton from "@/components/PlayButton";
+import TiltCard from "@/components/TiltCard";
+
+const PLATFORM_MARK: Record<string, string> = {
+  Spotify: "SP",
+  "Apple Music": "AM",
+  "YouTube Music": "YT",
+};
 
 export default function Releases() {
   return (
@@ -36,60 +43,91 @@ export default function Releases() {
           </Reveal>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 border-l border-t border-coal-line sm:grid-cols-2 md:mt-24 lg:grid-cols-4">
+        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-24 md:gap-7 lg:grid-cols-4">
           {RELEASES.map((release, i) => (
-            <Reveal as="article" key={release.id} delay={i * 0.1} y={48} className="h-full">
-              <div
-                className="group flex h-full flex-col border-b border-r border-coal-line bg-black transition-colors duration-500 hover:bg-coal-light"
-                aria-label={`${release.title} by ${release.artist}, ${release.type}, ${release.year}`}
-              >
-                <div className="relative overflow-hidden">
-                  <img
-                    src={release.image}
-                    alt={release.alt}
-                    loading="lazy"
-                    className="aspect-square w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  {release.audio ? (
-                    <div className="absolute bottom-4 left-4 rounded-full bg-black/60">
-                      <PlayButton src={release.audio} label={`${release.title} by ${release.artist}`} />
+            <Reveal as="article" key={release.id} delay={i * 0.08} y={44} className="h-full">
+              <TiltCard strength={5} lift={6} className="h-full">
+                <div
+                  className="group relative flex h-full flex-col border border-coal-line bg-black transition-colors duration-500 hover:border-gold/35"
+                  aria-label={`${release.title} by ${release.artist}, ${release.type}, ${release.year}`}
+                >
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={release.image}
+                      alt={release.alt}
+                      loading="lazy"
+                      className="aspect-square w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                    />
+                    {/* the light rakes across the sleeve when the card turns */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                      style={{
+                        background:
+                          "linear-gradient(115deg, transparent 30%, rgba(240,210,138,0.14) 48%, transparent 62%)",
+                        transform: "translate3d(var(--tilt-x, 0), var(--tilt-y, 0), 0)",
+                      }}
+                    />
+                    {release.audio && (
+                      <div className="absolute bottom-4 left-4 rounded-full bg-black/65 backdrop-blur-sm">
+                        <PlayButton
+                          src={release.audio}
+                          label={`${release.title} by ${release.artist}`}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                        {release.type}
+                      </span>
+                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/35 tabular-nums">
+                        {release.year}
+                      </span>
                     </div>
-                  ) : (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold">
-                      <svg width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true">
-                        <path d="M1 1.5v17L17 10 1 1.5Z" fill="#D4AF37" />
-                      </svg>
-                      <span className="sr-only">Play preview</span>
-                    </span>
+                    <h3 className="font-display mt-3 text-3xl leading-none text-white md:text-4xl">
+                      {release.title}
+                    </h3>
+                    <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">
+                      {release.artist}
+                    </p>
+
+                    <div className="mt-auto flex items-center gap-2 border-t border-coal-line pt-4">
+                      <span className="font-sub text-[9px] font-bold uppercase tracking-[0.28em] text-white/30">
+                        Listen
+                      </span>
+                      <ul className="ml-auto flex items-center gap-1.5">
+                        {release.streaming.map((link) => (
+                          <li key={link.platform}>
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${release.title} on ${link.platform}`}
+                              title={link.platform}
+                              className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[9px] font-bold tracking-[0.05em] text-white/55 transition-colors duration-300 hover:border-gold hover:text-gold"
+                            >
+                              {PLATFORM_MARK[link.platform] ?? link.platform.slice(0, 2)}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  )}
                 </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
-                      {release.type}
-                    </span>
-                    <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/40">
-                      {release.year}
-                    </span>
-                  </div>
-                  <h3 className="font-display mt-3 text-3xl leading-none text-white md:text-4xl">
-                    {release.title}
-                  </h3>
-                  <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/50">
-                    {release.artist}
-                  </p>
-                  <span className="mt-4 block h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" aria-hidden="true" />
-                </div>
-              </div>
+              </TiltCard>
             </Reveal>
           ))}
         </div>
 
-        <Reveal className="mt-12" y={30}>
+        <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2" y={24}>
           <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/40">
             Available on all streaming platforms<span className="text-gold">.</span>
+          </p>
+          <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/25">
+            Links open the record on each service
           </p>
         </Reveal>
       </div>

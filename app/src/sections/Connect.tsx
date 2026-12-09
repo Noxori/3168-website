@@ -1,22 +1,28 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { trpc } from "@/providers/trpc";
-import { CONTACT_TYPES, type ContactType } from "@/data/content";
+import { CONTACT_TYPES, LABEL_EMAIL, type ContactType } from "@/data/content";
+import { sendContact, subscribeToLabelList, type SubmitResult } from "@/lib/forms";
 import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
 
 function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
-  const subscribe = trpc.newsletter.subscribe.useMutation();
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !consent || subscribe.isPending) return;
-    subscribe.mutate({ email });
+    if (!email || !consent || pending) return;
+    setPending(true);
+    setResult(null);
+    const res = await subscribeToLabelList(email.trim());
+    setResult(res);
+    setPending(false);
+    if (res.ok) setEmail("");
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex h-full flex-col" noValidate={false}>
+    <form onSubmit={onSubmit} className="flex h-full flex-col">
       <h3 className="font-display text-4xl text-white md:text-5xl">THE LABEL LIST</h3>
       <p className="mt-4 text-sm leading-relaxed text-white/60">
         Drops, dates, and unreleased cuts — 48 hours before anyone else. One email when it
@@ -39,10 +45,10 @@ function NewsletterForm() {
         />
         <button
           type="submit"
-          disabled={subscribe.isPending || !consent}
+          disabled={pending || !consent}
           className="min-h-[52px] shrink-0 bg-gold px-8 font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {subscribe.isPending ? "Joining…" : "Join"}
+          {pending ? "Joining…" : "Join"}
         </button>
       </div>
 
@@ -63,14 +69,16 @@ function NewsletterForm() {
       </label>
 
       <div aria-live="polite" className="mt-4 min-h-[20px]">
-        {subscribe.isSuccess && (
+        {result?.ok && (
           <p className="font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-gold">
-            {subscribe.data.already ? "You're already on the list." : "You're in. Watch your inbox."}
+            {result.already ? "You're already on the list." : "You're in. Watch your inbox."}
           </p>
         )}
-        {subscribe.isError && (
+        {result && !result.ok && (
           <p className="font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-blood">
-            Something broke on our end — try again.
+            {result.error === "network"
+              ? "No connection to the label — try again."
+              : "Something broke on our end — try again."}
           </p>
         )}
       </div>
@@ -83,22 +91,23 @@ function ContactForm() {
   const [email, setEmail] = useState("");
   const [type, setType] = useState<ContactType>("demo");
   const [message, setMessage] = useState("");
-  const submit = trpc.contact.submit.useMutation();
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submit.isPending) return;
-    submit.mutate(
-      { name, email, type, message },
-      {
-        onSuccess: () => {
-          setName("");
-          setEmail("");
-          setMessage("");
-          setType("demo");
-        },
-      },
-    );
+    if (pending) return;
+    setPending(true);
+    setResult(null);
+    const res = await sendContact({ name, email: email.trim(), type, message });
+    setResult(res);
+    setPending(false);
+    if (res.ok) {
+      setName("");
+      setEmail("");
+      setMessage("");
+      setType("demo");
+    }
   };
 
   return (
@@ -178,21 +187,25 @@ function ContactForm() {
 
       <button
         type="submit"
-        disabled={submit.isPending}
-        className="mt-5 min-h-[52px] w-full bg-gold font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={pending}
+        className="mt-5 min-h-[52px] w-full bg-gold px-4 font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {submit.isPending ? "Sending…" : "Send It"}
+        {pending ? "Sending…" : "Send It"}
       </button>
 
       <div aria-live="polite" className="mt-4 min-h-[20px]">
-        {submit.isSuccess && (
+        {result?.ok && (
           <p className="font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-gold">
             Received. If it hits, you'll hear from us.
           </p>
         )}
-        {submit.isError && (
+        {result && !result.ok && (
           <p className="font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-blood">
-            Something broke on our end — try again.
+            The form didn't go through — write to{" "}
+            <a href={`mailto:${LABEL_EMAIL}`} className="underline underline-offset-2">
+              {LABEL_EMAIL}
+            </a>{" "}
+            and it lands in the same inbox.
           </p>
         )}
       </div>

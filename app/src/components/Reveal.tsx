@@ -1,7 +1,4 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { gsap, ScrollTrigger } from "@/lib/motion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface RevealProps {
   children: ReactNode;
@@ -11,34 +8,64 @@ interface RevealProps {
   as?: "div" | "section" | "article" | "figure" | "li";
 }
 
-/** Scroll-triggered entrance: rises and fades in once, when 80% into view. */
-export default function Reveal({ children, className = "", delay = 0, y = 56, as = "div" }: RevealProps) {
+const reduceMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Entrance on first view. Driven by IntersectionObserver + a CSS transition so
+ * content can never be stranded invisible: no observer, no motion preference,
+ * or a slow element all end in the visible state.
+ */
+export default function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  y = 56,
+  as = "div",
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduceMotion() || typeof IntersectionObserver === "undefined") return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { opacity: 0, y },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          delay,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        },
-      );
-    }, el);
-    return () => ctx.revert();
+    el.style.opacity = "0";
+    el.style.transform = `translate3d(0, ${y}px, 0)`;
+    el.style.transition = `opacity 900ms cubic-bezier(0.22,0.61,0.36,1) ${Math.round(
+      delay * 1000,
+    )}ms, transform 900ms cubic-bezier(0.22,0.61,0.36,1) ${Math.round(delay * 1000)}ms`;
+    el.style.willChange = "opacity, transform";
+
+    const show = () => {
+      el.style.opacity = "1";
+      el.style.transform = "none";
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            show();
+            io.disconnect();
+          }
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+    );
+    io.observe(el);
+
+    // failsafe: whatever happens, nothing stays hidden
+    const failsafe = window.setTimeout(() => {
+      show();
+      io.disconnect();
+    }, 2600);
+
+    return () => {
+      window.clearTimeout(failsafe);
+      io.disconnect();
+    };
   }, [delay, y]);
 
   const Tag = as as "div";
@@ -56,22 +83,45 @@ export function MaskTitle({ lines, className = "" }: { lines: ReactNode[]; class
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const spans = Array.from(el.querySelectorAll<HTMLElement>(".mask-reveal > span"));
+    if (!spans.length) return;
+    if (reduceMotion()) {
+      spans.forEach((s) => (s.style.transform = "none"));
+      return;
+    }
 
-    const ctx = gsap.context(() => {
-      gsap.to(".mask-reveal > span", {
-        y: "0%",
-        duration: 1.05,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 82%",
-          toggleActions: "play none none none",
-        },
-      });
-    }, el);
-    return () => ctx.revert();
+    spans.forEach((s) => {
+      s.style.transition = "transform 1000ms cubic-bezier(0.22,0.61,0.36,1)";
+    });
+
+    const show = () => spans.forEach((s, i) => {
+      window.setTimeout(() => {
+        s.style.transform = "translateY(0)";
+      }, i * 110);
+    });
+
+    if (typeof IntersectionObserver === "undefined") {
+      show();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          show();
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
+    );
+    io.observe(el);
+    const failsafe = window.setTimeout(() => {
+      show();
+      io.disconnect();
+    }, 2600);
+    return () => {
+      window.clearTimeout(failsafe);
+      io.disconnect();
+    };
   }, []);
 
   return (

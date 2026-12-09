@@ -1,15 +1,7 @@
 import { Link } from "react-router";
-import { LEGAL_LINKS, NAV_ITEMS } from "@/data/content";
-
-const SOCIALS = [
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-  { label: "Spotify", href: "https://spotify.com" },
-  { label: "TikTok", href: "https://tiktok.com" },
-];
+import { LABEL_EMAIL, LEGAL_LINKS, LISTEN_LINKS, NAV_ITEMS } from "@/data/content";
 
 export default function Footer() {
-
   return (
     <footer className="relative overflow-hidden border-t border-coal-line bg-black" aria-label="Footer">
       <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 md:px-10 md:pt-24">
@@ -26,6 +18,12 @@ export default function Footer() {
               A luxury music label redefining urban sound and street culture.
               Built from concrete, finished in gold.
             </p>
+            <a
+              href={`mailto:${LABEL_EMAIL}`}
+              className="mt-5 inline-block font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 underline decoration-coal-line underline-offset-4 transition-colors hover:text-gold"
+            >
+              {LABEL_EMAIL}
+            </a>
           </div>
 
           <nav className="md:col-span-3" aria-label="Footer navigation">
@@ -66,10 +64,10 @@ export default function Footer() {
 
           <div className="md:col-span-2">
             <h2 className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
-              Follow
+              Listen
             </h2>
             <ul className="mt-5 space-y-3">
-              {SOCIALS.map((item) => (
+              {LISTEN_LINKS.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}

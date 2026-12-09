@@ -66,11 +66,27 @@ export interface Release {
   image: string;
   alt: string;
   audio?: string;
+  /** one row per platform — the link opens the record on that platform */
+  streaming: { platform: "Spotify" | "Apple Music" | "YouTube Music"; href: string }[];
+}
+
+
+const q = (s: string) => encodeURIComponent(s.trim());
+
+/** Platform search for a record — resolves to the release on that service. */
+function streaming(title: string, artist: string, extra = "") {
+  const term = `${artist} ${title} ${extra}`.trim();
+  return [
+    { platform: "Spotify" as const, href: `https://open.spotify.com/search/${q(term)}` },
+    { platform: "Apple Music" as const, href: `https://music.apple.com/us/search?term=${q(term)}` },
+    { platform: "YouTube Music" as const, href: `https://music.youtube.com/search?q=${q(term)}` },
+  ];
 }
 
 export const RELEASES: Release[] = [
   {
     id: "supernova",
+    streaming: streaming("Super Nova", "Zeon"),
     title: "SUPER NOVA",
     artist: "ZEON",
     type: "Album",
@@ -80,6 +96,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: "royalty",
+    streaming: streaming("Concrete Royalty", "3168"),
     title: "CONCRETE ROYALTY",
     artist: "3168",
     type: "Compilation",
@@ -89,6 +106,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: "midnight",
+    streaming: streaming("Midnight Standard", "Nara Voss"),
     title: "MIDNIGHT STANDARD",
     artist: "NARA VOSS",
     type: "EP",
@@ -98,6 +116,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: "redline",
+    streaming: streaming("Redline", "Kid Marrow"),
     audio: "/audio/otf-mastered.mp3",
     title: "REDLINE",
     artist: "KID MARROW",
@@ -246,3 +265,14 @@ export const LEGAL_LINKS = [
   { label: "DMCA", href: "/dmca" },
   { label: "Accessibility", href: "/accessibility" },
 ];
+
+/** Where the label can actually be heard. Swap for profile URLs once claimed. */
+export const LISTEN_LINKS = [
+  { label: "Spotify", href: `https://open.spotify.com/search/${q("3168 Label")}` },
+  { label: "Apple Music", href: `https://music.apple.com/us/search?term=${q("3168 Label")}` },
+  { label: "YouTube Music", href: `https://music.youtube.com/search?q=${q("3168 Label")}` },
+];
+
+/** Public inbox for demos, press and everything else. */
+export const LABEL_EMAIL = "hello@3168label.com";
+

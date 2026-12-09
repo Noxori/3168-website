@@ -1,20 +1,15 @@
 {
-  "name": "my-app",
+  "name": "3168-label",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && esbuild api/boot.ts --platform=node --bundle --format=esm --outdir=dist --banner:js=\"import { createRequire } from 'module';const require = createRequire(import.meta.url);\"",
+    "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "start": "NODE_ENV=production node dist/boot.js",
+    "preview": "vite preview --port 4173",
     "check": "tsc -b",
-    "format": "prettier --write .",
-    "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push"
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "2.0.78",

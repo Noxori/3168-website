@@ -1,230 +1,489 @@
 import * as THREE from "three";
-import { gsap } from "gsap";
 import { FontLoader, type Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+
+/**
+ * Hero scene — "The Slab".
+ *
+ * One cast-concrete panel floating in a black room. The gold-leaf 3168 mark is
+ * set into its face; a warm key rakes across from the left, a cold rim answers
+ * from the right, a red glow bleeds from behind. The floor is polished enough
+ * to hold the panel's reflection.
+ *
+ * Budget: DPR capped, loop paused off screen, half-rate on phones, a single
+ * static frame for reduced-motion users, and no post-processing on phones.
+ */
 
 export interface HeroSceneHandle {
-  /** Play the choreographed entrance (logo assembles, camera pushes in). */
+  /** Choreographed entrance: the panel rises out of the dark, the mark settles. */
   intro: () => void;
+  /** 0 → 1 through the hero; drives the camera dolly and the panel's turn. */
+  setScroll: (progress: number) => void;
+  /** Stop / resume the render loop (used when the hero is off screen). */
+  setActive: (active: boolean) => void;
   dispose: () => void;
 }
 
-const GOLD = 0xd4af37;
-const RED = 0xff0000;
+export interface HeroSceneOptions {
+  reducedMotion: boolean;
+  onReady?: () => void;
+}
+
+const GOLD = 0xd9b45c;
+const GOLD_EARLY = 0xffe2a8;
+const RED = 0xff1a10;
+
+/* ------------------------------------------------------------------ */
+/*  procedural textures — concrete and gold leaf, no image payload     */
+/* ------------------------------------------------------------------ */
+
+function valueNoise(size: number, cells: number[], amplitude: number, seed = 7919) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  const grids = cells.map((c, i) => {
+    let s = seed + i * 104729;
+    const rnd = () => {
+      s = (s * 16807) % 2147483647;
+      return s / 2147483647;
+    };
+    const g = new Float32Array((c + 1) * (c + 1));
+    for (let y = 0; y <= c; y++) for (let x = 0; x <= c; x++) g[y * (c + 1) + x] = rnd();
+    return { c, g };
+  });
+
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const sample = (c: number, g: Float32Array, x: number, y: number) => {
+    const x0 = Math.floor(x);
+    const y0 = Math.floor(y);
+    const tx = smooth(x - x0);
+    const ty = smooth(y - y0);
+    const w = c + 1;
+    const a = g[y0 * w + x0];
+    const b = g[y0 * w + x0 + 1];
+    const d = g[(y0 + 1) * w + x0];
+    const e = g[(y0 + 1) * w + x0 + 1];
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
+  };
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let v = 0;
+      let amp = amplitude;
+      for (const { c, g } of grids) {
+        v += sample(c, g, (x / size) * c, (y / size) * c) * amp;
+        amp *= 0.62;
+      }
+      const n = Math.max(0, Math.min(1, v));
+      const shade = 255 * n;
+      const i = (y * size + x) * 4;
+      data[i] = shade;
+      data[i + 1] = shade;
+      data[i + 2] = shade;
+      data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { canvas, ctx };
+}
+
+function concreteMaps() {
+  // fine aggregate, then pitting and form-board lines drawn on top
+  const { canvas, ctx } = valueNoise(512, [3, 7, 15, 32], 0.62);
+  // flatten the range: cast concrete is a tone, not a pattern
+  const flat = ctx.getImageData(0, 0, 512, 512);
+  for (let i = 0; i < flat.data.length; i += 4) {
+    const v = 132 + (flat.data[i] - 128) * 0.34;
+    flat.data[i] = flat.data[i + 1] = flat.data[i + 2] = v;
+  }
+  ctx.putImageData(flat, 0, 0);
+  let s = 3168;
+  const rnd = () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+
+  ctx.globalCompositeOperation = "overlay";
+  for (let i = 0; i < 6000; i++) {
+    const x = rnd() * 512;
+    const y = rnd() * 512;
+    const r = rnd() * 1.4 + 0.15;
+    const a = rnd() * 0.18;
+    ctx.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // form-board seams — the marks a cast wall keeps
+  ctx.globalCompositeOperation = "multiply";
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  for (let i = 1; i < 4; i++) {
+    ctx.lineWidth = 1 + (i % 2);
+    const y = (512 / 4) * i + (rnd() - 0.5) * 2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y + (rnd() - 0.5) * 2);
+    ctx.stroke();
+  }
+  // a hairline break down the panel
+  ctx.strokeStyle = "rgba(0,0,0,0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(512 * 0.62, 0);
+  ctx.lineTo(512 * 0.6, 512);
+  ctx.stroke();
+  ctx.globalCompositeOperation = "source-over";
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(1.6, 1.2);
+  map.anisotropy = 4;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const rough = new THREE.CanvasTexture(canvas);
+  rough.wrapS = rough.wrapT = THREE.RepeatWrapping;
+  rough.repeat.set(1.6, 1.2);
+
+  return { map, rough };
+}
+
+function dustSprite() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,240,200,1)");
+  g.addColorStop(0.35, "rgba(214,180,95,0.5)");
+  g.addColorStop(1, "rgba(214,180,95,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ------------------------------------------------------------------ */
 
 export function createHeroScene(
   canvas: HTMLCanvasElement,
-  opts: {
-    reducedMotion: boolean;
-    onReady?: () => void;
-  },
+  opts: HeroSceneOptions,
 ): HeroSceneHandle {
+  const isSmall = window.innerWidth < 768;
+  const dprCap = isSmall ? 1.6 : 2;
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !isSmall,
     alpha: true,
     powerPreference: "high-performance",
+    stencil: false,
   });
-  const isSmall = window.innerWidth < 768;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.6 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = !isSmall;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x000000, 0.055);
+  scene.fog = new THREE.FogExp2(0x000000, 0.035);
 
   const camera = new THREE.PerspectiveCamera(
-    42,
+    isSmall ? 50 : 34,
     canvas.clientWidth / Math.max(canvas.clientHeight, 1),
     0.1,
-    100,
+    120,
   );
 
-  // pull back on narrow screens so the wordmark always fits the frame
-  const fitZ = (aspect: number) =>
-    aspect >= 1 ? 6.9 : Math.min(6.9 * (1 + (1 - aspect) * 1.7), 16);
-  const startZ = () => fitZ(canvas.clientWidth / Math.max(canvas.clientHeight, 1)) + 1.8;
-
-  camera.position.set(0, 0.15, startZ());
-  camera.rotation.z = -0.055; // permanent dutch angle
-
-  // Environment reflections for the metal
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
 
-  /* ---------------------------------- lights --------------------------------- */
-  scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+  /* ------------------------------- lighting -------------------------------- */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.04));
 
-  const goldSpot = new THREE.SpotLight(GOLD, 170, 40, 0.55, 0.65, 1.6);
-  goldSpot.position.set(-6, 7, 6);
-  scene.add(goldSpot);
+  const key = new THREE.SpotLight(GOLD_EARLY, 92, 40, 0.66, 0.9, 1.55);
+  key.position.set(-4.4, 5.6, 8.2);
+  key.target.position.set(2.4, 0.5, 0);
+  key.castShadow = !isSmall;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0015;
+  scene.add(key, key.target);
 
-  const goldSpot2 = new THREE.SpotLight(0xffe9a8, 70, 40, 0.5, 0.8, 1.8);
-  goldSpot2.position.set(7, 3, 5);
-  scene.add(goldSpot2);
+  const rim = new THREE.SpotLight(0xa8bcff, 22, 40, 0.7, 1, 1.6);
+  rim.position.set(8.5, 3.2, 2.6);
+  rim.target.position.set(2.4, 0.8, 0);
+  scene.add(rim, rim.target);
 
-  // red bleed from behind — light through the cracks
-  const redBack = new THREE.PointLight(RED, 38, 22, 1.9);
-  redBack.position.set(0, 1.1, -2.6);
-  scene.add(redBack);
+  const backGlow = new THREE.PointLight(RED, 12, 24, 2);
+  backGlow.position.set(2.2, 0.4, -2.6);
+  scene.add(backGlow);
 
-  /* ------------------------------ polished floor ----------------------------- */
+  // a small warm fill in front of the mark so the leaf always has a highlight
+  const fill = new THREE.PointLight(0xffe0b0, isSmall ? 16 : 6, isSmall ? 16 : 12, 2);
+  fill.position.set(isSmall ? 0.6 : 1.6, 1.6, 5.4);
+  scene.add(fill);
+
+  /* ------------------------------ polished floor --------------------------- */
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(60, 60),
     new THREE.MeshStandardMaterial({
-      color: 0x030303,
-      metalness: 0.7,
-      roughness: 0.55,
-      envMapIntensity: 0.28,
+      color: 0x050505,
+      metalness: 0.85,
+      roughness: 0.28,
+      envMapIntensity: 0.35,
     }),
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -1.55;
+  floor.position.y = -1.65;
+  floor.receiveShadow = !isSmall;
   scene.add(floor);
 
-  /* --------------------------------- particles ------------------------------- */
-  const makeParticles = (count: number, color: number, size: number) => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = 3 + Math.random() * 7;
-      const theta = Math.random() * Math.PI * 2;
-      pos[i * 3] = Math.cos(theta) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.35) * 6;
-      pos[i * 3 + 2] = Math.sin(theta) * r * 0.7 - 1;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({
-      color,
-      size,
-      transparent: true,
-      opacity: 0.85,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      sizeAttenuation: true,
-    });
-    return new THREE.Points(geo, mat);
-  };
+  /* ------------------------------ concrete panel --------------------------- */
+  const { map: concreteMap, rough: concreteRough } = concreteMaps();
 
-  const particleCount = isSmall ? 260 : 620;
-  const goldDust = makeParticles(particleCount, GOLD, 0.045);
-  const redDust = makeParticles(Math.floor(particleCount / 4), RED, 0.06);
-  scene.add(goldDust, redDust);
+  const slabGroup = new THREE.Group();
+  const rest = { x: isSmall ? 0 : 2.95, y: isSmall ? -0.55 : 0.8, ry: isSmall ? -0.12 : -0.38 };
+  slabGroup.position.set(rest.x, rest.y, 0);
+  slabGroup.rotation.y = rest.ry;
+  scene.add(slabGroup);
 
-  /* ------------------------------- the wordmark ------------------------------ */
-  const logoGroup = new THREE.Group();
-  scene.add(logoGroup);
-  logoGroup.position.y = 0.28;
+  const slabW = isSmall ? 5.2 : 4.8;
+  const slabH = isSmall ? 3.3 : 3.2;
+
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(slabW, slabH, 0.42),
+    new THREE.MeshStandardMaterial({
+      color: 0x565049,
+      map: concreteMap,
+      roughnessMap: concreteRough,
+      bumpMap: concreteRough,
+      bumpScale: 0.012,
+      roughness: 0.88,
+      metalness: 0.06,
+      envMapIntensity: 0.16,
+    }),
+  );
+  slab.castShadow = !isSmall;
+  slab.receiveShadow = true;
+  slabGroup.add(slab);
+
+  // gold-leaf seam along the bottom edge of the panel
+  const seam = new THREE.Mesh(
+    new THREE.BoxGeometry(slabW * 0.92, 0.035, 0.015),
+    new THREE.MeshPhysicalMaterial({
+      color: GOLD,
+      metalness: 1,
+      roughness: 0.3,
+      envMapIntensity: 0.7,
+    }),
+  );
+  seam.position.set(0, -slabH / 2 + 0.55, 0.215);
+  slabGroup.add(seam);
+
+  /* ------------------------------- the mark -------------------------------- */
+  const markGroup = new THREE.Group();
+  markGroup.position.set(0, 0.1, 0.235);
+  slabGroup.add(markGroup);
 
   let disposed = false;
   let ready = false;
-  let frame = 0;
+  let markLoaded = false;
 
-  const logoMat = new THREE.MeshPhysicalMaterial({
-    color: GOLD,
+  const goldMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd8a63a,
     metalness: 1,
-    roughness: 0.3,
-    clearcoat: 0.5,
-    clearcoatRoughness: 0.3,
-    envMapIntensity: 0.85,
-  });
-  const crackMat = new THREE.MeshBasicMaterial({
-    color: RED,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.32,
+    roughness: 0.2,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 1.35,
   });
 
-  new FontLoader().load("/fonts/bebas-neue.typeface.json", (font: Font) => {
-    if (disposed) return;
-    const geo = new TextGeometry("3168", {
-      font,
-      size: 2.1,
-      depth: 0.5,
-      curveSegments: 10,
-      bevelEnabled: true,
-      bevelThickness: 0.055,
-      bevelSize: 0.035,
-      bevelSegments: 4,
-    });
-    geo.center();
+  new FontLoader().load(
+    "/fonts/bebas-neue.typeface.json",
+    (font: Font) => {
+      if (disposed) return;
+      const geo = new TextGeometry("3168", {
+        font,
+        size: isSmall ? 1.5 : 1.65,
+        depth: 0.3,
+        curveSegments: isSmall ? 6 : 10,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.025,
+        bevelSegments: 3,
+      });
+      geo.center();
 
-    const logo = new THREE.Mesh(geo, logoMat);
-    logoGroup.add(logo);
+      const mark = new THREE.Mesh(geo, goldMat);
+      mark.castShadow = !isSmall;
+      markGroup.add(mark);
 
-    // red energy shell — cracks bleeding light
-    const shell = new THREE.Mesh(geo, crackMat);
-    shell.scale.setScalar(1.013);
-    logoGroup.add(shell);
+      // the leaf lifts a hair off the wall — a shadow line gives it thickness
+      markGroup.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.renderOrder = 1;
+      });
 
-    if (opts.reducedMotion) {
-      logoGroup.rotation.y = 0;
-      renderOnce();
-    } else {
-      // pre-intro pose: fragments pulled back, assembled by intro()
-      logoGroup.scale.setScalar(0.55);
-      logoGroup.rotation.y = -0.7;
-      logoGroup.position.y = 0.9;
-      startLoop();
-    }
-    if (!ready) {
-      ready = true;
-      opts.onReady?.();
-    }
-  });
+      markLoaded = true;
 
-  /* --------------------------------- animation ------------------------------- */
+      if (opts.reducedMotion) {
+        renderOnce();
+        if (!ready) {
+          ready = true;
+          opts.onReady?.();
+        }
+      } else {
+        // pre-intro pose: the mark still sits back against the wall
+        markGroup.position.z = 0.235;
+        markGroup.rotation.y = -0.5;
+        slabGroup.position.y = rest.y - 0.55;
+        startLoop();
+        if (!ready) {
+          ready = true;
+          opts.onReady?.();
+        }
+      }
+    },
+    undefined,
+    () => {
+      if (!ready) {
+        ready = true;
+        opts.onReady?.();
+      }
+    },
+  );
+
+  /* --------------------------------- dust ---------------------------------- */
+  const dustCount = isSmall ? 70 : 170;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount * 3);
+  const dustSeed = new Float32Array(dustCount);
+  let s = 4242;
+  const rnd = () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = (rnd() - 0.5) * 14;
+    dustPos[i * 3 + 1] = (rnd() - 0.2) * 8;
+    dustPos[i * 3 + 2] = (rnd() - 0.4) * 6;
+    dustSeed[i] = rnd();
+  }
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(
+    dustGeo,
+    new THREE.PointsMaterial({
+      size: 0.06,
+      map: dustSprite(),
+      color: 0xe2c489,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    }),
+  );
+  scene.add(dust);
+
+  /* ------------------------------- composer -------------------------------- */
+  const useBloom = !isSmall && !opts.reducedMotion;
+  let composer: EffectComposer | null = null;
+  if (useBloom) {
+    composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    composer.setSize(canvas.clientWidth, canvas.clientHeight);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(
+      new UnrealBloomPass(
+        new THREE.Vector2(canvas.clientWidth, canvas.clientHeight),
+        0.12, // strength: a breath, not a glow-up
+        0.55, // radius
+        1.15, // threshold: only true specular hits bloom
+      ),
+    );
+  }
+
+  /* ------------------------------- animation ------------------------------- */
   const clock = new THREE.Clock();
   const pointer = { x: 0, y: 0 };
-  const smoothed = { x: 0, y: 0 };
+  const eased = { x: 0, y: 0 };
+  const scroll = { current: 0, target: 0 };
+  const base = { camZ: isSmall ? 7.6 : 10.6, camY: isSmall ? 0.0 : 0.42, lookY: isSmall ? -0.1 : 0.6 };
   let rafId = 0;
   let looping = false;
+  let active = true;
+  let frame = 0;
+
+  function fit() {
+    const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+    camera.aspect = aspect;
+    camera.position.z = base.camZ * (aspect < 1 ? Math.min(1.9, 1 + (1 - aspect) * 1.5) : 1);
+    camera.position.y = base.camY;
+    camera.updateProjectionMatrix();
+  }
+  fit();
 
   function renderFrame() {
     const t = clock.getElapsedTime();
 
-    // idle motion: slow breathing rotation + float
-    logoGroup.rotation.y += 0.0016;
-    logoGroup.position.y += Math.sin(t * 0.8) * 0.0011;
+    scroll.current += (scroll.target - scroll.current) * 0.07;
+    const p = scroll.current;
 
-    // particle drift — swirl like dust in a club spotlight
-    goldDust.rotation.y = t * 0.05;
-    redDust.rotation.y = -t * 0.035;
-    goldDust.position.y = Math.sin(t * 0.35) * 0.25;
-    redDust.position.y = Math.cos(t * 0.3) * 0.3;
+    // camera drifts back and up as the page moves
+    camera.position.z += (base.camZ * (1 + p * 0.24) - camera.position.z) * 0.06;
+    camera.position.y = base.camY + p * 0.9 + eased.y * 0.2;
+    camera.position.x = eased.x * 0.5;
+    camera.lookAt(rest.x * 0.2, base.lookY + p * 0.45, 0);
+    camera.rotation.z = -0.02 - p * 0.02;
 
-    // red light breathes through the cracks
-    redBack.intensity = 34 + Math.sin(t * 1.4) * 10;
-    crackMat.opacity = 0.26 + Math.sin(t * 1.4) * 0.08;
+    // the panel turns toward the viewer and settles back
+    slabGroup.rotation.y = rest.ry + p * 0.24 + eased.x * 0.05;
+    slabGroup.rotation.x = 0.02 + p * 0.03 - eased.y * 0.02;
+    slabGroup.position.y = rest.y - p * 0.55;
 
-    // pointer parallax
-    smoothed.x += (pointer.x - smoothed.x) * 0.04;
-    smoothed.y += (pointer.y - smoothed.y) * 0.04;
-    camera.position.x = smoothed.x * 0.7;
-    camera.position.y = 0.15 + smoothed.y * 0.45;
-    camera.lookAt(0, 0.25, 0);
-    camera.rotation.z += -0.055;
+    if (markLoaded) markGroup.position.y = 0.1 + Math.sin(t * 0.5) * 0.008;
 
-    renderer.render(scene, camera);
+    key.intensity = 90 + Math.sin(t * 0.5) * 5;
+    backGlow.intensity = 11 + Math.sin(t * 1.05 + 0.6) * 2.4;
+
+    const attr = dustGeo.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < dustCount; i++) {
+      const y = dustPos[i * 3 + 1] + 0.004 + dustSeed[i] * 0.002;
+      dustPos[i * 3 + 1] = y > 7 ? -2.2 : y;
+      attr.array[i * 3 + 1] = dustPos[i * 3 + 1];
+    }
+    attr.needsUpdate = true;
+    dust.rotation.y = Math.sin(t * 0.05) * 0.04;
+
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
   }
 
   function loop() {
     if (disposed) return;
     frame++;
-    if (isSmall && frame % 2 === 1 && frame > 2) {
-      // half-rate on small screens to save battery
+    if (isSmall && frame % 2 === 0) {
       rafId = requestAnimationFrame(loop);
       return;
     }
-    renderFrame();
-    rafId = requestAnimationFrame(loop);
+    if (active) {
+      renderFrame();
+      rafId = requestAnimationFrame(loop);
+    } else {
+      looping = false;
+    }
   }
 
   function startLoop() {
-    if (looping || disposed) return;
+    if (looping || disposed || opts.reducedMotion) return;
     looping = true;
     rafId = requestAnimationFrame(loop);
   }
@@ -236,48 +495,46 @@ export function createHeroScene(
   const onPointerMove = (e: PointerEvent) => {
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    eased.x += (pointer.x - eased.x) * 0.08;
+    eased.y += (pointer.y - eased.y) * 0.08;
   };
 
   const onResize = () => {
     const w = canvas.clientWidth;
     const h = Math.max(canvas.clientHeight, 1);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.position.z = fitZ(camera.aspect);
-    camera.updateProjectionMatrix();
+    composer?.setSize(w, h);
+    fit();
     if (opts.reducedMotion) renderOnce();
   };
 
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("resize", onResize);
 
-  /* ---------------------------- public interface ----------------------------- */
   return {
     intro() {
       if (opts.reducedMotion || disposed) return;
-      // assembled from fragments, camera pushes in — gsap drives the transforms
-      gsap.to(logoGroup.scale, {
-        x: 1,
-        y: 1,
-        z: 1,
-        duration: 2.2,
-        ease: "power3.out",
-      });
-      gsap.to(logoGroup.rotation, {
-        y: 0,
-        duration: 2.4,
-        ease: "power3.out",
-      });
-      gsap.to(logoGroup.position, {
-        y: 0.28,
-        duration: 2.2,
-        ease: "power3.out",
-      });
-      gsap.to(camera.position, {
-        z: fitZ(canvas.clientWidth / Math.max(canvas.clientHeight, 1)),
-        duration: 2.6,
-        ease: "power2.inOut",
-      });
+      const t0 = performance.now();
+      const ease = (x: number) => 1 - Math.pow(1 - x, 3);
+      const dur = 1900;
+      const startY = rest.y - 0.55;
+      const tick = () => {
+        if (disposed) return;
+        const k = Math.min(1, (performance.now() - t0) / dur);
+        const e = ease(k);
+        slabGroup.position.y = startY + (rest.y - startY) * e;
+        if (markLoaded) markGroup.rotation.y = -0.5 + 0.5 * e;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
+    setScroll(progress: number) {
+      scroll.target = Math.max(0, Math.min(1, progress));
+      if (opts.reducedMotion) renderOnce();
+    },
+    setActive(next: boolean) {
+      active = next;
+      if (next) startLoop();
     },
     dispose() {
       disposed = true;
@@ -291,8 +548,11 @@ export function createHeroScene(
           mats.forEach((m) => m.dispose());
         }
       });
+      concreteMap.dispose();
+      concreteRough.dispose();
       envTex.dispose();
       pmrem.dispose();
+      composer?.dispose();
       renderer.dispose();
     },
   };

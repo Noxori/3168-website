@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ARTISTS } from "@/data/content";
 import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
+import TiltCard from "@/components/TiltCard";
 import { gsap, ScrollTrigger } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -110,7 +111,8 @@ export default function Artists() {
               y={64}
               className={i === 1 ? "lg:translate-y-14" : ""}
             >
-              <div className="group border border-coal-line bg-coal transition-colors duration-500 hover:border-gold/40">
+              <TiltCard strength={5} lift={6} className="h-full">
+              <div className="group h-full border border-coal-line bg-coal transition-colors duration-500 hover:border-gold/40">
                 <div className="relative overflow-hidden">
                   <img
                     src={artist.image}
@@ -135,6 +137,7 @@ export default function Artists() {
                   </p>
                 </div>
               </div>
+              </TiltCard>
             </Reveal>
           ))}
         </div>

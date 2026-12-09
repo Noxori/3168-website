@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import Preloader from "@/components/Preloader";
 import CookieConsent from "@/components/CookieConsent";
-import Marquee from "@/components/Marquee";
 import Nav from "@/sections/Nav";
 import Hero from "@/sections/Hero";
+import Releases from "@/sections/Releases";
+import Artists from "@/sections/Artists";
 import Connect from "@/sections/Connect";
 import Footer from "@/sections/Footer";
 
@@ -30,12 +31,9 @@ export default function Home() {
       <main id="main">
         <Hero started={started} onSceneReady={() => setSceneReady(true)} />
 
-        <Marquee
-          tag="Ethos"
-          items={["BUILT FROM CONCRETE", "FINISHED IN GOLD", "3168 WORLDWIDE"]}
-          duration={32}
-          variant="gold"
-        />
+        <Releases />
+
+        <Artists />
 
         <Connect />
       </main>
