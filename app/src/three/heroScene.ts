@@ -291,7 +291,7 @@ export function createHeroScene(
 
   /* ------------------------------ fragments -------------------------------- */
   // liquid gold, scattered at first — it converges on the mark on load
-  const fragCount = new URLSearchParams(location.search).has("bare") || new URLSearchParams(location.search).has("nofrag") ? 0 : isSmall ? 54 : 120;
+  const fragCount = new URLSearchParams(location.search).has("bare") || new URLSearchParams(location.search).has("nofrag") ? 0 : isSmall ? 48 : 100;
   const fragGeo = new THREE.TetrahedronGeometry(0.075, 0);
   const fragMat = new THREE.MeshStandardMaterial({
     color: 0xd9a93b,
@@ -330,7 +330,7 @@ export function createHeroScene(
       speed: (rnd() - 0.5) * 0.16,
       y: (rnd() - 0.5) * 2.6,
       bob: rnd() * Math.PI * 2,
-      scale: 0.5 + rnd() * 1.6,
+      scale: 0.32 + rnd() * 1.0,
       spin: new THREE.Vector3(rnd() * 0.1, rnd() * 0.1, rnd() * 0.1),
       start: new THREE.Vector3(
         (rnd() - 0.5) * 16,
@@ -424,8 +424,8 @@ export function createHeroScene(
     return beam;
   };
   if (!new URLSearchParams(location.search).has("bare")) scene.add(
-    makeBeam(new THREE.Vector3(-2.6, 6.6, 3.4), new THREE.Vector3(1.9, 0.4, 0), isSmall ? 0.012 : 0.016),
-    makeBeam(new THREE.Vector3(5.4, 5.6, 3.2), new THREE.Vector3(3.1, 0.4, 0), isSmall ? 0.008 : 0.012),
+    makeBeam(new THREE.Vector3(-2.6, 6.6, 3.4), new THREE.Vector3(1.9, 0.4, 0), isSmall ? 0.008 : 0.01),
+    makeBeam(new THREE.Vector3(5.4, 5.6, 3.2), new THREE.Vector3(3.1, 0.4, 0), isSmall ? 0.005 : 0.008),
   );
 
   /* ------------------------------- composer -------------------------------- */
