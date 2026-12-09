@@ -251,9 +251,17 @@ export function createHeroScene(
   const { map: concreteMap, rough: concreteRough } = concreteMaps();
 
   const slabGroup = new THREE.Group();
-  const rest = { x: isSmall ? 0 : 2.95, y: isSmall ? -0.6 : 0.8, ry: isSmall ? -0.12 : -0.38 };
+  // short laptop screens: pull the panel back so the headline keeps its air
+  const shortScreen = !isSmall && window.innerHeight < 800;
+  const rest = {
+    x: isSmall ? 0 : shortScreen ? 3.35 : 2.95,
+    y: isSmall ? -0.6 : 0.8,
+    ry: isSmall ? -0.12 : -0.38,
+    scale: shortScreen ? 0.78 : 1,
+  };
   slabGroup.position.set(rest.x, rest.y, 0);
   slabGroup.rotation.y = rest.ry;
+  slabGroup.scale.setScalar(rest.scale);
   scene.add(slabGroup);
 
   const slabW = isSmall ? 5.2 : 4.8;

@@ -143,7 +143,7 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
       aria-label="Introduction"
     >
       {/* concrete room, stage lights, gold-leaf mark */}
-      <div className="absolute inset-x-0 top-0 h-[58%] md:inset-0 md:h-auto" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0 h-[58%] [@media(max-height:740px)_and_(max-width:767px)]:h-[46%] md:inset-0 md:h-auto" aria-hidden="true">
         {webglOk && (
           <canvas
             ref={canvasRef}
