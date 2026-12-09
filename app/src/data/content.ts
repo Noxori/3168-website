@@ -17,7 +17,7 @@ export const ARTISTS: Artist[] = [
     name: "ZEON",
     role: "Recording Artist",
     tagline: "The Sonic Architect",
-    bio: "Zeon doesn't make songs — he builds rooms you can live in. Trap drums laid like concrete, orchestral strings poured over the top like gold leaf. His debut album 'Super Nova' turned street confessionals into cinema, and he mixed every bar like it cost him something. Because it did.",
+    bio: "Zeon cut his first vocals in a garage off 108th on a laptop with one blown speaker, learning to mix by turning everything down until only the low end told the truth. 'Super Nova' took four years and three engineers; the one that finally landed rebuilt the room around his voice — 808s poured like slabs, strings entering where the air should be. He still mixes standing up, and he still won't let anyone else touch the drums.",
     image: "/images/artist-zeon.jpg",
     alt: "Portrait of Zeon in a black tailored jacket with a gold chain, lit by golden spotlight against darkness",
     latest: "Super Nova — Album",
@@ -28,7 +28,7 @@ export const ARTISTS: Artist[] = [
     name: "NARA VOSS",
     role: "Recording Artist",
     tagline: "Velvet Over Concrete",
-    bio: "Nara Voss sings like the city at 3 a.m. — velvet voice over concrete drums, every note placed with intention. 'Midnight Standard' made her the label's quiet storm: no gimmicks, no noise, just control. When Nara holds a note, the room holds its breath.",
+    bio: "Nara Voss sang in a church choir in Inglewood until the director told her she was singing too quiet. She isn't anymore. 'Midnight Standard' is six songs cut between one and four in the morning, mostly live, one take each, the room mic left open so you can hear the building settle. Her voice is the label's argument: something that soft only holds if the drums underneath are that heavy.",
     image: "/images/artist-nara.jpg",
     alt: "Portrait of Nara Voss with gold-cuffed braids in red backlight and haze",
     latest: "Midnight Standard — EP",
@@ -39,7 +39,7 @@ export const ARTISTS: Artist[] = [
     name: "KID MARROW",
     role: "Recording Artist",
     tagline: "Pressure From Below",
-    bio: "Kid Marrow came up from the underground with nothing but pressure. Raw, unfiltered trap that hits like a siren in a tunnel — 'Redline' put the whole scene on notice. He doesn't chase the sound. The sound keeps up with him.",
+    bio: "Kid Marrow sold his first two hundred CDs out of a trunk at the Slauson swap meet and can still tell you which one went last. 'Redline' is the tempo of a street learned from the traffic on it — sirens in a tunnel, tires on wet asphalt. He records three or four songs a week and throws most of them away. The ones he keeps don't need a hook; the pressure is the hook.",
     image: "/images/artist-marrow.jpg",
     alt: "Portrait of Kid Marrow in a black hoodie under a golden beam against a concrete wall",
     latest: "Redline — Single",
@@ -50,7 +50,7 @@ export const ARTISTS: Artist[] = [
     name: "SABLE",
     role: "Producer / DJ",
     tagline: "Architect of the Sound",
-    bio: "Every 3168 record passes through Sable's hands. Half the label's signature — the low end that feels expensive, the silence between hits — is hers. In the booth or behind the board, she treats frequency like material: cut it, polish it, set it in gold.",
+    bio: "Sable is the reason a 3168 record sounds like a 3168 record. She came up cutting beats for local rappers at fifty dollars a track and learned low end by feeling it in a parking structure at four in the morning. Every record on this label passes her desk: she strips a mix down to bass and voice, sits with it, and adds nothing until it sounds expensive. She treats frequency like material — cut it, polish it, set it in gold.",
     image: "/images/artist-sable.jpg",
     alt: "Portrait of Sable at a glowing mixing console in a dark studio",
     latest: "Concrete Royalty — Compilation",
@@ -127,111 +127,50 @@ export const RELEASES: Release[] = [
   },
 ];
 
-export interface Product {
+export interface DropPiece {
   id: string;
   name: string;
-  price: string;
+  line: "Gold Line" | "Tag Line";
   detail: string;
+  spec: string;
   image: string;
   alt: string;
-  edition: string;
-  category: "Tees" | "Hoodies" | "Headwear" | "Vinyl";
-  collection: "Gold Line" | "Tag Line";
-  badge?: "LTD" | "NEW";
 }
 
-export const PRODUCTS: Product[] = [
+/**
+ * The first drop. Three pieces exist in sample, none are for sale yet — this
+ * page tells the truth about that and takes names for the day it changes.
+ */
+export const FIRST_DROP: DropPiece[] = [
   {
-    id: "tag-tee-black",
-    name: "Tag Tee — Black",
-    price: "$45",
-    detail: "Heavyweight 240gsm cotton, red tag print across the chest.",
-    image: "/images/merch-tag-tee-black.jpg",
-    alt: "Black t-shirt with the red 3168 tag logo across the chest",
-    edition: "Open edition",
-    category: "Tees",
-    collection: "Tag Line",
-    badge: "NEW",
+    id: "tag-tee",
+    name: "Tag Tee — First Run",
+    line: "Tag Line",
+    detail:
+      "240gsm cotton, cut boxy, the red tag printed in two passes so the ink sits in the cloth instead of on it. Fifty pieces go to the artists and the crew before a single one is sold.",
+    spec: "Sample approved · run of 200",
+    image: "/images/merch-tag-tee-dark.jpg",
+    alt: "Black t-shirt with the red 3168 tag printed across the chest, on concrete under a warm light",
   },
   {
-    id: "tag-tee-white",
-    name: "Tag Tee — White",
-    price: "$45",
-    detail: "Heavyweight 240gsm cotton, red tag print across the chest.",
-    image: "/images/merch-tag-tee-white.jpg",
-    alt: "White t-shirt with the red 3168 tag logo across the chest",
-    edition: "Open edition",
-    category: "Tees",
-    collection: "Tag Line",
-    badge: "NEW",
-  },
-  {
-    id: "hoodie",
-    name: "3168 Gold Logo Hoodie",
-    price: "$180",
-    detail: "Heavyweight 480gsm brushed fleece. Gold thread embroidery, cut and sewn in limited runs. Numbered, never restocked.",
+    id: "gold-hoodie",
+    name: "Gold Line Hoodie",
+    line: "Gold Line",
+    detail:
+      "480gsm brushed fleece, gold thread embroidered and numbered at the hem. Cut and sewn in a single run, in a single colour, and never restocked once it's gone.",
+    spec: "Pattern cut · run of 300",
     image: "/images/merch-hoodie.jpg",
-    alt: "Black hoodie with a small gold embroidered 3168 logo on the chest",
-    edition: "Edition of 300",
-    category: "Hoodies",
-    collection: "Gold Line",
-  },
-  {
-    id: "tag-cap",
-    name: "Tag 5-Panel Cap",
-    price: "$40",
-    detail: "Black five-panel snapback with the red embroidered tag on the front.",
-    image: "/images/merch-tag-cap.jpg",
-    alt: "Black five-panel cap with the red 3168 tag logo embroidered on the front",
-    edition: "Open edition",
-    category: "Headwear",
-    collection: "Tag Line",
+    alt: "Black heavyweight hoodie with a small gold embroidered 3168 mark",
   },
   {
     id: "sampler-lp",
     name: "3168 Sampler LP",
-    price: "$32",
-    detail: "12\" black vinyl in a tag sleeve. Limited to 500.",
-    image: "/images/merch-sampler-lp.jpg",
-    alt: "White record sleeve with the red 3168 tag logo and a black vinyl record beside it",
-    edition: "Edition of 500",
-    category: "Vinyl",
-    collection: "Tag Line",
-    badge: "LTD",
-  },
-  {
-    id: "tee",
-    name: "3168 Statement Tee",
-    price: "$85",
-    detail: "Oversized drop-shoulder cut. Metallic gold print with a single red underline — the label's signature strike.",
-    image: "/images/merch-tee.jpg",
-    alt: "Black oversized t-shirt with a gold 3168 print and red underline",
-    edition: "Edition of 500",
-    category: "Tees",
-    collection: "Gold Line",
-  },
-  {
-    id: "cap",
-    name: "3168 Snapback",
-    price: "$95",
-    detail: "Structured six-panel in midnight black wool. Gold emblem, red under-visor stitch — the detail only you know is there.",
-    image: "/images/merch-cap.jpg",
-    alt: "Black snapback cap with a gold embroidered 3168 emblem",
-    edition: "Edition of 500",
-    category: "Headwear",
-    collection: "Gold Line",
-  },
-  {
-    id: "vinyl",
-    name: "Super Nova — Gold Label Vinyl",
-    price: "$120",
-    detail: "180g double LP, gold center label, gatefold sleeve in soft-touch black. Zeon's debut, pressed the way it was meant to be heard.",
+    line: "Tag Line",
+    detail:
+      "180 grams, tag sleeve, four sides of the catalogue pressed at the speed it was mastered for. Cut from the same masters as the digital, so the low end survives the trip.",
+    spec: "Lacquer cut · run of 500",
     image: "/images/merch-vinyl.jpg",
-    alt: "Black vinyl record with a gold 3168 center label under dramatic lighting",
-    edition: "Edition of 1,000",
-    category: "Vinyl",
-    collection: "Gold Line",
-    badge: "LTD",
+    alt: "Black vinyl record with a gold 3168 centre label under low light",
   },
 ];
 

@@ -22,9 +22,9 @@ export default function CookieConsent() {
     }
   }, []);
 
-  const choose = (value: "accepted" | "declined") => {
+  const choose = () => {
     try {
-      localStorage.setItem(KEY, value);
+      localStorage.setItem(KEY, "seen");
     } catch {
       /* ignore */
     }
@@ -42,8 +42,8 @@ export default function CookieConsent() {
     >
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-10">
         <p className="max-w-2xl text-[13px] leading-relaxed text-white/65">
-          We use essential cookies to run this site and, with your consent, anonymous
-          analytics to see which records hit hardest. No data is sold. Details in our{" "}
+          This site stores one thing in your browser: a note that you've seen this. No
+          analytics, no ad trackers, nothing sold. Details in the{" "}
           <Link to="/privacy" className="text-gold underline underline-offset-2">
             Privacy Policy
           </Link>
@@ -52,17 +52,10 @@ export default function CookieConsent() {
         <div className="flex shrink-0 gap-3">
           <button
             type="button"
-            onClick={() => choose("declined")}
-            className="min-h-[44px] border border-coal-line px-6 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 transition-colors duration-300 hover:border-white/50 hover:text-white"
+            onClick={choose}
+            className="min-h-[44px] bg-gold px-7 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright"
           >
-            Decline
-          </button>
-          <button
-            type="button"
-            onClick={() => choose("accepted")}
-            className="min-h-[44px] bg-gold px-6 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright"
-          >
-            Accept
+            Got it
           </button>
         </div>
       </div>

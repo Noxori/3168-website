@@ -15,7 +15,7 @@ const DOCS: Record<string, LegalDoc> = {
       {
         heading: "What we collect",
         body: [
-          "When you join the label list or send us a message, we collect the information you give us directly: your name, your email address, and the contents of your message. When you browse this site, we collect standard technical data (browser type, device, pages visited) through essential cookies and, with your consent, anonymous analytics.",
+          "When you join the label list or send us a message, we collect the information you give us directly: your name, your email address and the contents of your message. When you browse this site we do not run analytics, advertising pixels or third-party trackers. The only thing stored in your browser is a note that you have seen our cookie notice.",
         ],
       },
       {
@@ -28,7 +28,7 @@ const DOCS: Record<string, LegalDoc> = {
       {
         heading: "Third-party services",
         body: [
-          "We link to third-party platforms including Spotify, YouTube, Instagram, and TikTok. When you follow those links or play embedded content, those platforms may collect data under their own privacy policies, which we do not control.",
+          "We link out to streaming platforms — Spotify, Apple Music and YouTube Music — but nothing from those services loads on this site until you follow a link. Once you do, their privacy policies apply, not ours.",
         ],
       },
       {
@@ -40,7 +40,13 @@ const DOCS: Record<string, LegalDoc> = {
       {
         heading: "Data retention & security",
         body: [
-          "We keep label list data until you unsubscribe and contact submissions for up to 24 months. Data is stored on secured infrastructure with access limited to label staff who need it.",
+          "We keep label list data until you unsubscribe and contact submissions for up to 24 months. Submissions are stored on secured infrastructure with access limited to label staff who need it. Demo links are heard by the A&R team only.",
+        ],
+      },
+      {
+        heading: "Contact",
+        body: [
+          "Questions about this policy, or a request to see, correct or delete what we hold: privacy@3168label.com. We answer within five business days.",
         ],
       },
     ],
@@ -79,6 +85,18 @@ const DOCS: Record<string, LegalDoc> = {
           "The site is provided as is. We work to keep it accurate and available, but we don't guarantee uninterrupted service and aren't liable for losses arising from use of the site, to the extent permitted by law.",
         ],
       },
+      {
+        heading: "Changes",
+        body: [
+          "If these terms change, the new version is posted here with a new date. Material changes are announced to the label list. Continuing to use the site after a change means you accept the updated terms.",
+        ],
+      },
+      {
+        heading: "Governing law",
+        body: [
+          "These terms are governed by the laws of the State of California, without regard to conflict-of-law rules. Any dispute will be handled in the state or federal courts sitting in Los Angeles County.",
+        ],
+      },
     ],
   },
   dmca: {
@@ -95,6 +113,12 @@ const DOCS: Record<string, LegalDoc> = {
         heading: "Filing a notice",
         body: [
           "If you believe content on this site infringes your copyright, send a written notice to dmca@3168label.com including: identification of the copyrighted work, identification of the infringing material and its location on the site, your contact information, a good-faith statement, a statement under penalty of perjury that you are authorized to act, and your physical or electronic signature.",
+        ],
+      },
+      {
+        heading: "Designated agent",
+        body: [
+          "DMCA notices and counter-notices are received by the label's designated copyright agent at dmca@3168label.com, or by post at 3168 Label — Copyright Agent, Los Angeles, CA. Email is the fastest route; we log every notice on receipt.",
         ],
       },
       {
