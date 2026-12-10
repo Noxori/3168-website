@@ -72,6 +72,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-white/60 transition-colors duration-300 hover:text-gold"
+                    title={`Search ${item.label} for 3168 Label`}
                   >
                     {item.label}
                   </a>

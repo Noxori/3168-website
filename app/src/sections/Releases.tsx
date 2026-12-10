@@ -105,14 +105,14 @@ export default function Releases() {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title={link.platform}
+                              title={`Search ${link.platform} for ${release.title}`}
                               className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[9px] font-bold tracking-[0.05em] text-white/60 transition-colors duration-300 hover:border-gold hover:text-gold"
                             >
                               <span aria-hidden="true">
                                 {PLATFORM_MARK[link.platform] ?? link.platform.slice(0, 2)}
                               </span>
                               <span className="sr-only">
-                                {release.title} on {link.platform}
+                                Search {release.title} on {link.platform}
                               </span>
                             </a>
                           </li>
@@ -128,10 +128,10 @@ export default function Releases() {
 
         <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2" y={24}>
           <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/60">
-            Available on all streaming platforms<span className="text-gold">.</span>
+            Featured releases<span className="text-gold">.</span>
           </p>
           <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/60">
-            Links open the record on each service
+            Streaming links open a search for the record on each service
           </p>
         </Reveal>
       </div>

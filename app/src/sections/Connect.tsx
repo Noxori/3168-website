@@ -29,30 +29,21 @@ function NewsletterForm() {
         matters. Never noise.
       </p>
 
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-        <label htmlFor="newsletter-email" className="sr-only">
-          Email address
-        </label>
-        <input
-          id="newsletter-email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
-          autoComplete="email"
-          className="min-h-[52px] flex-1 border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={pending || !consent}
-          className="min-h-[52px] shrink-0 bg-gold px-8 font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {pending ? "Joining…" : "Join"}
-        </button>
-      </div>
+      <label htmlFor="newsletter-email" className="sr-only">
+        Email address
+      </label>
+      <input
+        id="newsletter-email"
+        type="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="your@email.com"
+        autoComplete="email"
+        className="mt-8 min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/50 focus:border-gold focus:outline-none"
+      />
 
-      <label className="mt-5 flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-white/50">
+      <label className="mt-4 flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-white/60">
         <input
           type="checkbox"
           checked={consent}
@@ -67,6 +58,14 @@ function NewsletterForm() {
           .
         </span>
       </label>
+
+      <button
+        type="submit"
+        disabled={pending || !consent}
+        className="mt-5 min-h-[52px] w-full bg-gold px-8 font-sub text-[12px] font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {pending ? "Joining…" : "Join"}
+      </button>
 
       <div aria-live="polite" className="mt-4 min-h-[20px]">
         {result?.ok && (

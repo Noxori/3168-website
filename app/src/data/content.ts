@@ -98,7 +98,7 @@ export const RELEASES: Release[] = [
     id: "royalty",
     streaming: streaming("Concrete Royalty", "3168"),
     title: "CONCRETE ROYALTY",
-    artist: "3168",
+    artist: "3168 · SABLE",
     type: "Compilation",
     year: "2025",
     image: "/images/release-royalty.webp",
