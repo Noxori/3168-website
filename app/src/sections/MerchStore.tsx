@@ -266,133 +266,159 @@ export default function MerchStore() {
   const promoAt = Math.min(PROMO_INDEX, items.length);
 
   return (
-    <section aria-labelledby="merch-title" className="relative bg-black">
-      <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-16 md:px-10 md:pb-32 md:pt-24">
-        <header>
-          <h1
-            id="merch-title"
-            className="font-display text-[clamp(5rem,16vw,13rem)] leading-[0.8] text-white"
-          >
-            MERCH<span className="text-blood">.</span>
-          </h1>
-          <div className="mt-6 flex flex-col gap-4 md:mt-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-xl text-pretty text-[15px] leading-relaxed text-white/70 md:text-base">
+    <>
+      {/* Page header */}
+      <section aria-labelledby="merch-title" className="relative bg-black">
+        <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 md:px-10 md:pb-14 md:pt-24">
+          <header>
+            <h1
+              id="merch-title"
+              className="font-display text-[clamp(5rem,16vw,13rem)] leading-[0.8] text-white"
+            >
+              MERCH<span className="text-blood">.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-pretty text-[15px] leading-relaxed text-white/70 md:mt-8 md:text-base">
               Drop 001. The first run is cut, printed and pressed — nothing
               ships until it's right. Prices are final; the drop opens to the
               list first, 48 hours before the store.
             </p>
-            <p className={`${eyebrow} text-white/70 md:text-right`}>
+          </header>
+        </div>
+      </section>
+
+      {/* Store */}
+      <section
+        id="store"
+        aria-labelledby="store-title"
+        className="relative scroll-mt-24 border-t border-coal-line bg-black"
+      >
+        <div className="mx-auto max-w-[1600px] px-5 pb-20 pt-12 md:px-10 md:pb-28 md:pt-16">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            <h2
+              id="store-title"
+              className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.85] text-white"
+            >
+              THE STORE<span className="text-blood">.</span>
+            </h2>
+            <p className={`${eyebrow} text-white/70 sm:pb-2 sm:text-right`}>
               <span className="tabular-nums">{PRODUCTS.length}</span> items —
               USD
             </p>
           </div>
-        </header>
 
-        {/* Filter + sort */}
-        <div
-          role="search"
-          aria-label="Filter and sort products"
-          className="mt-12 flex flex-col gap-5 border-y border-coal-line py-5 md:mt-16 lg:flex-row lg:items-center lg:gap-6"
-        >
-          <span className={`${eyebrow} hidden text-gold lg:inline`}>
-            Filter
-          </span>
-          <Segmented
-            label="Category"
-            value={category}
-            options={CATEGORY_OPTIONS}
-            onChange={setCategory}
-          />
-          <Segmented
-            label="Availability"
-            value={availability}
-            options={AVAILABILITY_OPTIONS}
-            onChange={setAvailability}
-          />
-          <SortSelect value={sort} onChange={setSort} />
-          <div className="flex items-center justify-between gap-4 lg:ml-auto">
-            <p
-              role="status"
-              aria-live="polite"
-              className="whitespace-nowrap font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-gold"
-            >
-              <span className="tabular-nums">{items.length}</span>{" "}
-              {items.length === 1 ? "product" : "products"}
-            </p>
-            {filtersActive && (
+          {/* Filter + sort */}
+          <div
+            role="search"
+            aria-label="Filter and sort products"
+            className="mt-10 flex flex-col gap-5 border-y border-coal-line py-5 lg:flex-row lg:items-center lg:gap-6"
+          >
+            <span className={`${eyebrow} hidden text-gold lg:inline`}>
+              Filter
+            </span>
+            <Segmented
+              label="Category"
+              value={category}
+              options={CATEGORY_OPTIONS}
+              onChange={setCategory}
+            />
+            <Segmented
+              label="Availability"
+              value={availability}
+              options={AVAILABILITY_OPTIONS}
+              onChange={setAvailability}
+            />
+            <SortSelect value={sort} onChange={setSort} />
+            <div className="flex items-center justify-between gap-4 lg:ml-auto">
+              <p
+                role="status"
+                aria-live="polite"
+                className="whitespace-nowrap font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-gold"
+              >
+                <span className="tabular-nums">{items.length}</span>{" "}
+                {items.length === 1 ? "product" : "products"}
+              </p>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="min-h-[44px] px-1 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Grid */}
+          {items.length === 0 ? (
+            <div className="mt-12 border border-coal-line px-6 py-14 text-center">
+              <p className="font-display text-4xl text-white">
+                Nothing in that cut.
+              </p>
+              <p className="mt-3 text-sm text-white/60">
+                No product matches both filters. The full drop is one tap away.
+              </p>
               <button
                 type="button"
                 onClick={reset}
-                className="min-h-[44px] px-1 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+                className="mt-6 min-h-[44px] bg-gold px-6 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors hover:bg-gold-bright"
               >
-                Clear
+                Show all products
               </button>
-            )}
-          </div>
-        </div>
-
-        {/* Grid */}
-        <h2 className="sr-only">Products</h2>
-        {items.length === 0 ? (
-          <div className="mt-12 border border-coal-line px-6 py-14 text-center">
-            <p className="font-display text-4xl text-white">
-              Nothing in that cut.
-            </p>
-            <p className="mt-3 text-sm text-white/60">
-              No product matches both filters. The full drop is one tap away.
-            </p>
-            <button
-              type="button"
-              onClick={reset}
-              className="mt-6 min-h-[44px] bg-gold px-6 font-sub text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors hover:bg-gold-bright"
-            >
-              Show all products
-            </button>
-          </div>
-        ) : (
-          <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 lg:gap-y-14">
-            {items.slice(0, promoAt).map(item => (
-              <li key={item.id}>
-                <ProductCard item={item} />
-              </li>
-            ))}
-            <li>
-              <PromoTile />
-            </li>
-            {items.slice(promoAt).map(item => (
-              <li key={item.id}>
-                <ProductCard item={item} />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Drop list */}
-        <div
-          id="drop-list"
-          className="mt-24 scroll-mt-28 border border-coal-line bg-coal p-6 md:mt-32 md:p-10"
-        >
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center md:gap-10">
-            <div className="md:col-span-5">
-              <h2 className="font-display text-4xl text-white md:text-5xl">
-                THE DROP LIST<span className="text-blood">.</span>
-              </h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/65">
-                One email when Drop 001 opens, 48 hours before it goes public.
-                No restocks, no noise.
-              </p>
             </div>
-            <div className="md:col-span-7">
-              <JoinList context="drop" />
+          ) : (
+            <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 lg:gap-y-14">
+              {items.slice(0, promoAt).map(item => (
+                <li key={item.id}>
+                  <ProductCard item={item} />
+                </li>
+              ))}
+              <li>
+                <PromoTile />
+              </li>
+              {items.slice(promoAt).map(item => (
+                <li key={item.id}>
+                  <ProductCard item={item} />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <p className="mt-10 text-[13px] leading-relaxed text-white/60">
+            Numbered editions are never restocked. Sold-out lines belong to the
+            crew allocation.
+          </p>
+        </div>
+      </section>
+
+      {/* Drop list */}
+      <section
+        id="drop-list"
+        aria-labelledby="drop-list-title"
+        className="relative scroll-mt-24 bg-black"
+      >
+        <div className="mx-auto max-w-[1600px] px-5 pb-24 md:px-10 md:pb-32">
+          <div className="border border-coal-line bg-coal p-6 md:p-10">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center md:gap-10">
+              <div className="md:col-span-5">
+                <h2
+                  id="drop-list-title"
+                  className="font-display text-4xl text-white md:text-5xl"
+                >
+                  THE DROP LIST<span className="text-blood">.</span>
+                </h2>
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/65">
+                  One email when Drop 001 opens, 48 hours before it goes public.
+                  No restocks, no noise.
+                </p>
+              </div>
+              <div className="md:col-span-7">
+                <JoinList context="drop" />
+              </div>
             </div>
           </div>
         </div>
-
-        <p className="mt-10 text-[13px] leading-relaxed text-white/60">
-          Numbered editions are never restocked. Sold-out lines belong to the
-          crew allocation.
-        </p>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
