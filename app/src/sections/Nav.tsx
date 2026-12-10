@@ -7,7 +7,7 @@ const LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
-const mono = "font-mono text-[10px] uppercase tracking-[0.18em]";
+const mono = "font-mono text-[11px] uppercase tracking-[0.18em]";
 
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
@@ -107,7 +107,7 @@ export default function Nav() {
 
           {/* right: clock + cart */}
           <div className="flex items-center justify-end gap-3 md:gap-5">
-            <p className={`hidden ${mono} text-white/40 md:block`} aria-label="Current time in Los Angeles">
+            <p className={`hidden ${mono} text-white/55 md:block`} aria-label="Current time in Los Angeles">
               LAX <span className="tabular-nums text-white/70">{laxTime}</span>
             </p>
             <Link
@@ -148,7 +148,7 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <p className={`${mono} mt-10 text-white/40`}>3168 — Los Angeles</p>
+        <p className={`${mono} mt-10 text-white/55`}>3168 — Los Angeles</p>
       </div>
     </>
   );

@@ -43,7 +43,7 @@ export default function JoinList({ context = "general", className = "" }: JoinLi
           onChange={(e) => setEmail(e.target.value)}
           placeholder="your@email.com"
           autoComplete="email"
-          className="min-h-[52px] flex-1 border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/50 focus:border-gold focus:outline-none"
+          className="min-h-[52px] flex-1 border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/60 focus:border-gold focus:outline-none"
         />
         <button
           type="submit"
@@ -54,7 +54,7 @@ export default function JoinList({ context = "general", className = "" }: JoinLi
         </button>
       </div>
 
-      <label className="mt-4 flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-white/50">
+      <label className="mt-4 flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-white/60">
         <input
           type="checkbox"
           checked={consent}

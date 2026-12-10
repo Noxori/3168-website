@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { CONTACT_TYPES, LABEL_EMAIL, type ContactType } from "@/data/content";
 import { sendContact, subscribeToLabelList, type SubmitResult } from "@/lib/forms";
-import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
+import Reveal, { MaskTitle } from "@/components/Reveal";
 
 function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -40,7 +40,7 @@ function NewsletterForm() {
         onChange={(e) => setEmail(e.target.value)}
         placeholder="your@email.com"
         autoComplete="email"
-        className="mt-8 min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/50 focus:border-gold focus:outline-none"
+        className="mt-8 min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/60 focus:border-gold focus:outline-none"
       />
 
       <label className="mt-4 flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-white/60">
@@ -126,7 +126,7 @@ function ContactForm() {
               type="button"
               aria-pressed={type === t.value}
               onClick={() => setType(t.value)}
-              className={`min-h-[44px] border px-4 font-sub text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 ${
+              className={`min-h-[44px] border px-4 font-sub text-[11px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 ${
                 type === t.value
                   ? "border-gold bg-gold text-black"
                   : "border-coal-line text-white/60 hover:border-gold/60 hover:text-gold"
@@ -151,7 +151,7 @@ function ContactForm() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Name"
             autoComplete="name"
-            className="min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+            className="min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/55 focus:border-gold focus:outline-none"
           />
         </div>
         <div>
@@ -166,7 +166,7 @@ function ContactForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email"
             autoComplete="email"
-            className="min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+            className="min-h-[52px] w-full border border-coal-line bg-black px-4 font-sub text-sm text-white placeholder:text-white/55 focus:border-gold focus:outline-none"
           />
         </div>
       </div>
@@ -181,7 +181,7 @@ function ContactForm() {
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Message / link"
         rows={4}
-        className="mt-4 w-full resize-none border border-coal-line bg-black px-4 py-3 font-sub text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
+        className="mt-4 w-full resize-none border border-coal-line bg-black px-4 py-3 font-sub text-sm text-white placeholder:text-white/55 focus:border-gold focus:outline-none"
       />
 
       <button
@@ -216,9 +216,7 @@ export default function Connect() {
   return (
     <section id="connect" className="relative bg-black" aria-label="Contact">
       <div className="mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-36">
-        <SectionTag label="Connect" />
-
-        <div className="mt-10 md:mt-14">
+        <div>
           <MaskTitle
             className="text-[clamp(3rem,7vw,6.5rem)]"
             lines={[

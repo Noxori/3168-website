@@ -18,7 +18,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const INTRO_KEY = "3168-store-intro";
 
-const label = "font-sub text-[10px] font-bold uppercase tracking-[0.26em]";
+const label = "font-sub text-[11px] font-bold uppercase tracking-[0.26em]";
 
 /* ------------------------------------------------------------------ */
 /*  Product                                                            */
@@ -60,12 +60,12 @@ function ProductCard({ item }: { item: Product }) {
         </a>
 
         {item.badge && (
-          <span className="absolute left-0 top-0 bg-blood px-2 py-1 font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-white">
+          <span className="absolute left-0 top-0 bg-blood px-2 py-1 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black">
             {item.badge}
           </span>
         )}
         {soldOut && (
-          <span className="absolute right-0 top-0 border border-white/35 bg-black/80 px-2 py-1 font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-white/80">
+          <span className="absolute right-0 top-0 border border-white/35 bg-black/80 px-2 py-1 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white/80">
             Sold out
           </span>
         )}
@@ -84,7 +84,7 @@ function ProductCard({ item }: { item: Product }) {
       <p className="mt-2 font-display text-xl leading-none text-gold tabular-nums">
         ${item.price}
       </p>
-      <p className="mt-2 text-center font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-white/55">
+      <p className="mt-2 text-center font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white/55">
         {item.edition}
       </p>
     </article>
@@ -145,7 +145,7 @@ function FirstVisitOverlay({ onClose }: { onClose: () => void }) {
           <a
             href="#drop-list"
             onClick={onClose}
-            className="flex min-h-[52px] items-center justify-center bg-blood px-6 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-[#e60d0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+            className="flex min-h-[52px] items-center justify-center bg-blood px-6 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-colors hover:bg-[#e60d0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
           >
             Join the list
           </a>
@@ -239,7 +239,7 @@ export default function MerchStore() {
           <div className="flex h-full flex-col">
             <Link to="/" className="block w-fit" aria-label="3168 Label — home">
               <span className="font-display text-4xl leading-none text-gold">3168</span>
-              <span className={`${label} mt-1 block text-gold/60`}>Label · Los Angeles</span>
+              <span className={`${label} mt-1 block text-gold/70`}>Label · Los Angeles</span>
             </Link>
 
             <nav aria-label="Filter the store" className="mt-10">
@@ -259,7 +259,7 @@ export default function MerchStore() {
                         <span className={active ? "underline decoration-gold/60 underline-offset-[6px]" : ""}>
                           {option.label}
                         </span>
-                        <span className="tabular-nums text-white/40">{count(option.value)}</span>
+                        <span className="tabular-nums text-white/55">{count(option.value)}</span>
                       </button>
                     </li>
                   );
@@ -279,7 +279,7 @@ export default function MerchStore() {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="block py-1 font-sub text-[10px] font-bold uppercase tracking-[0.24em] text-gold/60 transition-colors duration-300 hover:text-gold"
+                  className="block py-1 font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-gold/70 transition-colors duration-300 hover:text-gold"
                 >
                   {link.label}
                 </Link>
@@ -290,7 +290,7 @@ export default function MerchStore() {
               href="https://open.spotify.com/search/3168%20Label"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 block py-1 font-sub text-[10px] font-bold uppercase tracking-[0.24em] text-gold/60 transition-colors duration-300 hover:text-gold"
+              className="mt-2 block py-1 font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-gold/70 transition-colors duration-300 hover:text-gold"
             >
               Spotify
             </a>
@@ -298,7 +298,7 @@ export default function MerchStore() {
               href="https://music.youtube.com/search?q=3168%20Label"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 block py-1 font-sub text-[10px] font-bold uppercase tracking-[0.24em] text-gold/60 transition-colors duration-300 hover:text-gold"
+              className="mt-1 block py-1 font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-gold/70 transition-colors duration-300 hover:text-gold"
             >
               YouTube Music
             </a>
@@ -308,8 +308,9 @@ export default function MerchStore() {
 
         {/* canvas */}
         <div className="min-w-0">
+          <h2 className="sr-only">The store</h2>
           {/* top bar */}
-          <div className="sticky top-[72px] z-40 -mx-5 border-b border-coal-line bg-black/95 px-5 backdrop-blur md:-mx-10 md:px-10 lg:mx-0 lg:px-0">
+          <div className="sticky top-[72px] z-40 -mx-5 border-b border-coal-line bg-black/95 px-5 backdrop-blur md:-mx-10 md:px-10 lg:mx-0 lg:px-1">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
               <label htmlFor="store-search" className="sr-only">
                 Search the store
@@ -320,7 +321,7 @@ export default function MerchStore() {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search"
-                className={`min-h-[44px] w-full max-w-[260px] border-0 border-b border-white/25 bg-transparent px-0 ${label} text-white placeholder:text-white/45 focus:border-gold focus:outline-none`}
+                className={`min-h-[44px] w-full max-w-[260px] border-0 border-b border-white/25 bg-transparent px-0 ${label} text-white placeholder:text-white/55 focus:border-gold focus:outline-none`}
               />
 
               <div className="ml-auto flex items-center gap-6">
@@ -349,7 +350,7 @@ export default function MerchStore() {
                 </p>
                 <a
                   href="#drop-list"
-                  className="mt-3 inline-flex min-h-[44px] items-center bg-gold px-5 font-sub text-[10px] font-bold uppercase tracking-[0.22em] text-black transition-colors hover:bg-gold-bright"
+                  className="mt-3 inline-flex min-h-[44px] items-center bg-gold px-5 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-colors hover:bg-gold-bright"
                 >
                   Get the drop first
                 </a>
@@ -367,7 +368,7 @@ export default function MerchStore() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(option.value)}
-                  className={`min-h-[44px] shrink-0 px-3 tracking-[0.2em] ${label} transition-colors ${
+                  className={`min-h-[44px] shrink-0 px-2 font-sub text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${
                     active ? "text-gold underline decoration-gold/60 underline-offset-[6px]" : "text-white/70"
                   }`}
                 >
@@ -381,8 +382,8 @@ export default function MerchStore() {
             href="#drop-list"
             className="mt-4 flex items-center justify-between gap-4 bg-blood px-4 py-3 lg:hidden"
           >
-            <span className="font-display text-xl leading-none text-white">GET 10% OFF</span>
-            <span className="font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-white/90">
+            <span className="font-display text-xl leading-none text-black">GET 10% OFF</span>
+            <span className="font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black">
               First drop
             </span>
           </a>
@@ -404,7 +405,7 @@ export default function MerchStore() {
                   setFilter("all");
                   setQuery("");
                 }}
-                className="mt-6 min-h-[44px] bg-gold px-6 font-sub text-[10px] font-bold uppercase tracking-[0.22em] text-black transition-colors hover:bg-gold-bright"
+                className="mt-6 min-h-[44px] bg-gold px-6 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-colors hover:bg-gold-bright"
               >
                 Show everything
               </button>
@@ -431,8 +432,8 @@ export default function MerchStore() {
         href="#drop-list"
         className="fixed bottom-6 left-6 z-30 hidden w-[240px] bg-blood p-4 transition-colors duration-300 hover:bg-[#e60d0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold lg:block"
       >
-        <span className="block font-display text-2xl leading-none text-white">GET 10% OFF</span>
-        <span className="mt-2 block font-sub text-[9px] font-bold uppercase tracking-[0.24em] text-white/90">
+        <span className="block font-display text-2xl leading-none text-black">GET 10% OFF</span>
+        <span className="mt-2 block font-sub text-[11px] font-bold uppercase tracking-[0.24em] text-black">
           First drop · list members
         </span>
       </a>

@@ -8,14 +8,14 @@ import { RELEASES } from "@/data/content";
 import Connect from "@/sections/Connect";
 import { armSound } from "@/lib/audio";
 
-const mono = "font-mono text-[10px] uppercase tracking-[0.22em]";
+const mono = "font-mono text-[11px] uppercase tracking-[0.22em]";
 
 function SectionMark({ index, label }: { index: string; label: string }) {
   return (
     <div className="flex items-center gap-4 border-b border-white/10 pb-3">
       <span className={`${mono} text-gold`}>/{label}</span>
       <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-      <span className={`${mono} text-white/40`}>{index}</span>
+      <span className={`${mono} text-white/55`}>{index}</span>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export default function Home() {
               <h2 className="font-display text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.85] text-white">
                 THE CATALOG<span className="text-gold">.</span>
               </h2>
-              <p className={`${mono} hidden text-white/45 sm:block`}>Four records — 2025 / 2026</p>
+              <p className={`${mono} hidden text-white/55 sm:block`}>Four records — 2025 / 2026</p>
             </div>
 
             <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-14 md:grid-cols-4 md:gap-x-5 md:gap-y-10">
@@ -83,9 +83,9 @@ export default function Home() {
                       <p className={`${mono} text-white transition-colors group-hover:text-gold`}>
                         {release.title}
                       </p>
-                      <p className={`${mono} text-white/40 tabular-nums`}>{release.year}</p>
+                      <p className={`${mono} text-white/55 tabular-nums`}>{release.year}</p>
                     </div>
-                    <p className={`${mono} mt-1 text-white/45`}>{release.type}</p>
+                    <p className={`${mono} mt-1 text-white/55`}>{release.type}</p>
                   </a>
                 </li>
               ))}

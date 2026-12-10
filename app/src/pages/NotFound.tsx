@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-black px-6 text-center">
       <p className="font-display text-[10rem] leading-none text-outline-gold">404</p>
-      <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.35em] text-white/50">
+      <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.35em] text-white/60">
         Wrong door. This floor doesn't exist.
       </p>
       <Link

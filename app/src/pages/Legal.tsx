@@ -203,9 +203,9 @@ export default function Legal() {
       <div className="mx-auto max-w-3xl px-5 pb-24 pt-28 md:pt-36">
         <Link
           to="/"
-          className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/50 transition-colors duration-300 hover:text-gold"
+          className="inline-flex items-center gap-2 font-sub text-sm text-white/60 underline decoration-white/30 underline-offset-4 transition-colors duration-300 hover:text-gold"
         >
-          ← 3168 Label
+          ← Back to 3168 Label
         </Link>
 
         <h1 className="font-display mt-8 text-6xl text-white md:text-7xl">

@@ -1,6 +1,8 @@
 {
   "detector": {
-    "ignoreRules": [],
+    "ignoreRules": [
+      "marquee"
+    ],
     "ignoreFiles": [],
     "ignoreValues": [
       {
@@ -8,6 +10,12 @@
         "value": "montserrat",
         "createdAt": "2026-12-10T00:01:54.123Z",
         "reason": "Montserrat Bold is 3168's mandated subhead face (brand system: Bebas Neue / Montserrat / Open Sans)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "open sans",
+        "createdAt": "2026-12-10T03:59:56.824Z",
+        "reason": "Open Sans is 3168's mandated body face (brand system: Bebas Neue / Montserrat / Open Sans)"
       }
     ]
   }

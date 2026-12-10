@@ -133,10 +133,10 @@ export default function Hero({ started }: HeroProps) {
         className="pointer-events-none absolute left-4 top-[104px] w-[132px] opacity-40 mix-blend-screen md:left-8 md:top-[124px] md:w-[190px]"
       />
 
-      <p className="absolute left-4 top-[72px] z-10 font-mono text-[9px] uppercase tracking-[0.24em] text-white/60 md:left-8">
+      <p className="absolute left-4 top-[72px] z-10 font-mono text-[11px] uppercase tracking-[0.24em] text-white/80 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)] md:left-8">
         /Live
       </p>
-      <p className="absolute right-4 top-[72px] z-10 hidden font-mono text-[9px] uppercase tracking-[0.24em] text-white/60 md:right-8 md:block">
+      <p className="absolute right-4 top-[72px] z-10 hidden font-mono text-[11px] uppercase tracking-[0.24em] text-white/80 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)] md:right-8 md:block">
         Est. 3168 — Los Angeles
       </p>
 
@@ -151,14 +151,14 @@ export default function Hero({ started }: HeroProps) {
               <br />
               FINISHED IN <span className="text-gold">GOLD</span>.
             </h1>
-            <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.3em] text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.95)] md:text-[10px]">
+            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.95)] md:text-[11px]">
               04 releases · Los Angeles · 2026
             </p>
           </div>
 
           <a
             href="#releases"
-            className="absolute right-0 -top-8 hidden min-h-[44px] sm:inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-white transition-colors hover:text-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+            className="absolute right-0 -top-8 hidden min-h-[44px] sm:inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-white transition-colors hover:text-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
           >
             View more <span aria-hidden="true">↓</span>
           </a>
@@ -178,11 +178,11 @@ export default function Hero({ started }: HeroProps) {
           loading="lazy"
           className="aspect-square w-full object-cover"
         />
-        <p className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.24em] text-gold">Latest</p>
-        <p className="mt-1 font-sub text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+        <p className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.24em] text-gold">Latest</p>
+        <p className="mt-1 font-sub text-[11px] font-bold uppercase tracking-[0.16em] text-white">
           {newest.title}
         </p>
-        <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/60">
+        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/60">
           {newest.artist} — {newest.year}
         </p>
       </a>

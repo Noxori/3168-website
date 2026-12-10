@@ -80,7 +80,7 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
         />
       </div>
       <p
-        className={`mt-5 font-sub text-[10px] font-bold uppercase tracking-[0.5em] text-white/55 transition-opacity duration-500 ${
+        className={`mt-5 font-sub text-[11px] font-bold uppercase tracking-[0.5em] text-white/55 transition-opacity duration-500 ${
           lifting ? "opacity-0" : "opacity-100"
         }`}
       >

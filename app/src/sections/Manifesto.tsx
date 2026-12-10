@@ -90,7 +90,7 @@ export default function Manifesto() {
                 <span className="font-display block text-5xl text-gold tabular-nums md:text-7xl">
                   {stat.value}
                 </span>
-                <span className="mt-3 block font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/50 md:text-[11px]">
+                <span className="mt-3 block font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/60 md:text-[11px]">
                   {stat.label}
                 </span>
               </div>

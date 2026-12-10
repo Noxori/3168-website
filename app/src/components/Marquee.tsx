@@ -23,7 +23,7 @@ export default function Marquee({
   separator = "·",
 }: MarqueeProps) {
   const tone =
-    variant === "gold" ? "text-gold" : variant === "red" ? "text-blood" : "text-white/45";
+    variant === "gold" ? "text-gold" : variant === "red" ? "text-blood" : "text-white/55";
 
   return (
     <div className={`border-y border-white/10 bg-black ${className}`}>
@@ -31,7 +31,7 @@ export default function Marquee({
         {tag && (
           <div className="flex shrink-0 items-center gap-3 border-r border-white/10 py-3 pr-4 md:pr-6">
             <span className="h-1.5 w-1.5 shrink-0 bg-blood" aria-hidden="true" />
-            <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.24em] text-white/70">
+            <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.24em] text-white/70">
               {tag}
             </span>
           </div>
@@ -56,11 +56,11 @@ export default function Marquee({
                 {items.map((item, i) => (
                   <Fragment key={`${copy}-${i}`}>
                     <span
-                      className={`whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.26em] ${tone}`}
+                      className={`whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.26em] ${tone}`}
                     >
                       {item}
                     </span>
-                    <span className="px-6 font-mono text-[10px] text-white/30" aria-hidden="true">
+                    <span className="px-6 font-mono text-[11px] text-white/55" aria-hidden="true">
                       {separator}
                     </span>
                   </Fragment>

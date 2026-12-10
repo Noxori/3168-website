@@ -67,10 +67,10 @@ export default function Artists() {
                 className="aspect-[3/4] w-full scale-110 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.16]"
               />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/90 to-transparent p-5">
-                <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                <span className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
                   Featured
                 </span>
-                <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/60">
+                <span className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/60">
                   {featured.latest}
                 </span>
               </div>
@@ -79,7 +79,7 @@ export default function Artists() {
 
           <div className="flex flex-col justify-center md:col-span-11 md:col-start-14">
             <Reveal y={40}>
-              <span className="font-display text-6xl text-white/40 md:text-7xl" aria-hidden="true">
+              <span className="font-display text-6xl text-white/55 md:text-7xl" aria-hidden="true">
                 {featured.index}
               </span>
               <h3 className="font-display mt-2 text-6xl leading-none text-white md:text-7xl">
@@ -126,13 +126,13 @@ export default function Artists() {
                 </div>
                 <div className="p-5 md:p-6">
                   <h3 className="font-display text-4xl text-white">{artist.name}</h3>
-                  <p className="mt-1 font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-blood">
+                  <p className="mt-1 font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-blood">
                     {artist.tagline}
                   </p>
                   <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-white/55">
                     {artist.bio}
                   </p>
-                  <p className="mt-5 border-t border-coal-line pt-4 font-sub text-[10px] font-bold uppercase tracking-[0.25em] text-gold">
+                  <p className="mt-5 border-t border-coal-line pt-4 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-gold">
                     {artist.latest}
                   </p>
                 </div>

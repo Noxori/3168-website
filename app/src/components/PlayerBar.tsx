@@ -71,13 +71,13 @@ export default function PlayerBar() {
           </button>
         </div>
 
-        <p className="min-w-0 flex-1 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">
+        <p className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-[0.18em] text-white/80">
           <span className="text-gold">{state.playing ? "▶" : "❚❚"}</span>{" "}
           {track.title}
-          <span className="hidden text-white/45 sm:inline"> — {track.meta}</span>
+          <span className="hidden text-white/55 sm:inline"> — {track.meta}</span>
         </p>
 
-        <p className="hidden font-mono text-[10px] tabular-nums tracking-[0.14em] text-white/55 sm:block">
+        <p className="hidden font-mono text-[11px] tabular-nums tracking-[0.14em] text-white/55 sm:block">
           {formatTime(state.time)} / {formatTime(state.duration)}
         </p>
 
@@ -86,7 +86,7 @@ export default function PlayerBar() {
           onClick={() => void toggle()}
           aria-label={state.playing ? "Sound on — turn off" : "Sound off — turn on"}
           aria-pressed={state.playing}
-          className="flex h-11 items-center gap-2 px-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          className="flex h-11 items-center gap-2 px-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
         >
           <svg width="16" height="14" viewBox="0 0 16 14" fill="none" aria-hidden="true">
             <path d="M1.5 5v4h2.4L7 11.4V2.6L3.9 5H1.5Z" fill="currentColor" />

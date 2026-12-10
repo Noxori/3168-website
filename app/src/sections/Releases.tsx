@@ -23,9 +23,9 @@ export default function Releases() {
       <div className="mx-auto max-w-[1600px] px-4 pb-20 pt-12 md:px-8 md:pb-28 md:pt-16">
         <div className="flex items-center gap-4 border-b border-white/10 pb-3">
           <span className="h-1.5 w-1.5 bg-blood" aria-hidden="true" />
-          <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-white/70">/Catalog</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-white/70">/Catalog</span>
           <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-          <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-white/40">04 records</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-white/55">04 records</span>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-12 md:mt-14 md:grid-cols-24 md:gap-x-5">
@@ -85,10 +85,10 @@ export default function Releases() {
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-baseline justify-between">
-                      <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                      <span className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
                         {release.type}
                       </span>
-                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/60 tabular-nums">
+                      <span className="font-sub text-[11px] font-bold tracking-[0.2em] text-white/60 tabular-nums">
                         {release.year}
                       </span>
                     </div>
@@ -100,7 +100,7 @@ export default function Releases() {
                     </p>
 
                     <div className="mt-auto flex items-center gap-2 border-t border-coal-line pt-4">
-                      <span className="font-sub text-[9px] font-bold uppercase tracking-[0.28em] text-white/60">
+                      <span className="font-sub text-[11px] font-bold uppercase tracking-[0.28em] text-white/60">
                         Listen
                       </span>
                       <ul className="ml-auto flex items-center gap-1.5">
@@ -111,7 +111,7 @@ export default function Releases() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title={`Search ${link.platform} for ${release.title}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[9px] font-bold tracking-[0.05em] text-white/60 transition-colors duration-300 hover:border-gold hover:text-gold"
+                              className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[11px] font-bold tracking-[0.05em] text-white/60 transition-colors duration-300 hover:border-gold hover:text-gold"
                             >
                               <span aria-hidden="true">
                                 {PLATFORM_MARK[link.platform] ?? link.platform.slice(0, 2)}
@@ -135,7 +135,7 @@ export default function Releases() {
           <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/60">
             Featured releases<span className="text-gold">.</span>
           </p>
-          <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/60">
+          <p className="font-sub text-[11px] uppercase tracking-[0.25em] text-white/60">
             Streaming links open a search for the record on each service
           </p>
         </Reveal>
