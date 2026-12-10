@@ -1,101 +1,87 @@
 import { Link } from "react-router";
-import { LABEL_EMAIL, LEGAL_LINKS, LISTEN_LINKS, NAV_ITEMS } from "@/data/content";
+import { LABEL_EMAIL, LEGAL_LINKS, LISTEN_LINKS } from "@/data/content";
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-coal-line bg-black" aria-label="Footer">
-      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 md:px-10 md:pt-24">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <img
-              src="/brand/logo-tag.png"
-              alt="3168 Label"
-              className="h-12 w-auto"
-            />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/50">
-              A luxury music label redefining urban sound and street culture.
-              Built from concrete, finished in gold.
-            </p>
-            <a
-              href={`mailto:${LABEL_EMAIL}`}
-              className="mt-5 inline-block font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 underline decoration-coal-line underline-offset-4 transition-colors hover:text-gold"
-            >
-              {LABEL_EMAIL}
-            </a>
-          </div>
-
-          <nav className="md:col-span-3" aria-label="Footer navigation">
-            <h2 className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
-              Site
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    to={item.href}
-                    className="text-sm text-white/60 transition-colors duration-300 hover:text-gold"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav className="md:col-span-2" aria-label="Legal">
-            <h2 className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
-              Legal
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {LEGAL_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    to={item.href}
-                    className="text-sm text-white/60 transition-colors duration-300 hover:text-gold"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="md:col-span-2">
-            <h2 className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
-              Listen
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {LISTEN_LINKS.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-white/60 transition-colors duration-300 hover:text-gold"
-                    title={`Search ${item.label} for 3168 Label`}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <footer className="relative border-t border-white/10 bg-black" aria-label="Footer">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-2 gap-10 px-4 py-14 md:grid-cols-4 md:px-8 md:py-20">
+        <div className="col-span-2 md:col-span-1">
+          <Link to="/" className="font-display text-3xl leading-none text-white">
+            3168
+          </Link>
+          <p className="mt-4 max-w-[220px] font-mono text-[10px] uppercase leading-[1.9] tracking-[0.18em] text-white/55">
+            A luxury music label. Los Angeles.
+          </p>
+          <a
+            href={`mailto:${LABEL_EMAIL}`}
+            className="mt-4 inline-block font-mono text-[10px] uppercase tracking-[0.18em] text-white/70 underline decoration-white/25 underline-offset-4 transition-colors hover:text-gold"
+          >
+            {LABEL_EMAIL}
+          </a>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-coal-line pt-8 md:flex-row md:items-center md:justify-between">
-          <p className="font-sub text-[11px] uppercase tracking-[0.2em] text-white/55">
-            © {new Date().getFullYear()} 3168 Label. All rights reserved.
-          </p>
-          <p className="font-sub text-[11px] uppercase tracking-[0.2em] text-white/55">
-            Built from concrete. Finished in gold<span className="text-gold">.</span>
-          </p>
-        </div>
+        <nav aria-label="Site">
+          <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-gold">/Site</p>
+          <ul className="mt-4 space-y-2">
+            {[
+              { label: "Releases", href: "/releases" },
+              { label: "Merch", href: "/merch" },
+              { label: "Contact", href: "/contact" },
+            ].map(item => (
+              <li key={item.href}>
+                <Link
+                  to={item.href}
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Legal">
+          <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-gold">/Legal</p>
+          <ul className="mt-4 space-y-2">
+            {LEGAL_LINKS.map(item => (
+              <li key={item.href}>
+                <Link
+                  to={item.href}
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Social">
+          <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-gold">/Social</p>
+          <ul className="mt-4 space-y-2">
+            {LISTEN_LINKS.map(item => (
+              <li key={item.label}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Search ${item.label} for 3168 Label`}
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
-      {/* giant outlined wordmark */}
-      <div className="pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        <p className="font-display text-outline-faint -mb-[4vw] text-center text-[26vw] leading-[0.8]">
-          3168
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 border-t border-white/10 px-4 py-6 md:flex-row md:items-center md:justify-between md:px-8">
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/45">
+          © {new Date().getFullYear()} 3168 Label. All rights reserved.
+        </p>
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/45">
+          Built from concrete. Finished in gold.
         </p>
       </div>
     </footer>

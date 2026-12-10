@@ -14,6 +14,13 @@
   src: url('/fonts/montserrat-700.woff2') format('woff2');
 }
 @font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Open Sans';
   font-style: normal;
   font-weight: 400;
@@ -152,6 +159,43 @@
     animation-delay: 80ms;
   }
 
+  /* Hero: the plate settles once, 1.03 → 1, then nothing moves */
+  .hero-plate {
+    transform: scale(1.03);
+    transition: transform 2400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+  }
+  .hero-ready .hero-plate {
+    transform: scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-plate,
+    .hero-ready .hero-plate {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Hero mark: sets into the wall once, then holds */
+  .hero-mark {
+    transition: opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 1200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  h1.hero-mark {
+    transform: translateY(10px) scale(0.985);
+  }
+  .hero-ready h1.hero-mark {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-ready p.hero-mark {
+    opacity: 1;
+    transition-delay: 420ms;
+  }
+  .hero-kicker,
+  .hero-cta {
+    opacity: 1;
+  }
+
   /* Hero entrance — desktop only: on phones the copy is painted immediately
      (the poster and headline are the LCP, so nothing waits on an animation) */
   @media (min-width: 768px) {
@@ -224,10 +268,10 @@
   /* Marquee */
   @keyframes marquee-scroll {
     0% {
-      transform: translateX(0%);
+      transform: translateX(0);
     }
     100% {
-      transform: translateX(-100%);
+      transform: translateX(-50%);
     }
   }
   .marquee-track {

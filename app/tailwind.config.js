@@ -64,6 +64,7 @@ module.exports = {
         display: ['"Bebas Neue"', '"Arial Narrow"', "sans-serif"],
         sub: ['Montserrat', '"Helvetica Neue"', "sans-serif"],
         body: ['"Open Sans"', "sans-serif"],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       gridTemplateColumns: {
         24: "repeat(24, minmax(0, 1fr))",

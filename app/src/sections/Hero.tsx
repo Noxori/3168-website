@@ -1,274 +1,192 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import type { HeroSceneHandle } from "@/three/heroScene";
+import { useEffect, useRef } from "react";
+import { RELEASES } from "@/data/content";
 
 interface HeroProps {
   started: boolean;
   onSceneReady: () => void;
 }
 
-export default function Hero({ started, onSceneReady }: HeroProps) {
-  const rootRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HeroSceneHandle | null>(null);
-  const startedRef = useRef(false);
-  // decided during the first render, before any canvas exists
-  const [webglOk] = useState(() => {
-    try {
-      const probe = document.createElement("canvas");
-      return Boolean(
-        probe.getContext("webgl2") ?? probe.getContext("webgl") ?? probe.getContext("experimental-webgl"),
-      );
-    } catch {
-      return false;
-    }
-  });
-  const navigate = useNavigate();
+/**
+ * The room, from the stage.
+ *
+ * One packed crowd under a gold beam, a painted 3168 scrawl on the frame, the
+ * label line bottom-left and the newest release at the right. The only motion
+ * is the pointer light: a second, brighter copy of the photograph uncovered by
+ * a soft radial mask that follows the cursor — and, for reduced-motion users,
+ * a static pool parked on the beam that is already in the picture.
+ */
+export default function Hero({ started }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const liftRef = useRef<HTMLDivElement>(null);
+  const newest = RELEASES[0];
 
-  // phones and reduced-motion visitors get the poster: same frame, no GPU cost
-  const [useScene] = useState(() => {
-    if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    if (window.innerWidth < 768) return false;
-    return webglOk;
-  });
-  const [sceneDrawn, setSceneDrawn] = useState(false);
-
-  /* ---------------------------------------------------------------- 3D stage */
   useEffect(() => {
-    if (!useScene) return;
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    // a fresh canvas per mount: a stale WebGL context can never share it
-    const canvas = document.createElement("canvas");
-    canvas.style.display = "block";
-    canvas.style.touchAction = "pan-y";
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    stage.appendChild(canvas);
+    const section = sectionRef.current;
+    const lift = liftRef.current;
+    if (!section || !lift) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+    // park the pool on the beam for everyone who cannot or does not point
+    if (reduced || !fine) {
+      lift.style.setProperty("--light-x", "27%");
+      lift.style.setProperty("--light-y", "46%");
+      lift.style.opacity = "1";
+      return;
+    }
 
-    // three.js is heavy: the poster carries the hero until the visitor engages
-    // (or a few quiet seconds pass), then the live stage fades in over it.
-    let handle: HeroSceneHandle | null = null;
-    let cancelled = false;
-    let booted = false;
+    let raf = 0;
+    let x = 0;
+    let y = 0;
+    let queued = false;
 
-    const boot = () => {
-      if (booted || cancelled) return;
-      booted = true;
-      void import("@/three/heroScene")
-        .then(({ createHeroScene }) => {
-          if (cancelled) return;
-          handle = createHeroScene(canvas, {
-            reducedMotion: reduced,
-            onReady: () => {
-              setSceneDrawn(true);
-              onSceneReady();
-            },
-          });
-          sceneRef.current = handle;
-          if (startedRef.current) handle.intro();
-          if (cancelled) handle.dispose();
-        })
-        .catch(() => onSceneReady());
+    const apply = () => {
+      queued = false;
+      lift.style.setProperty("--light-x", `${x}px`);
+      lift.style.setProperty("--light-y", `${y}px`);
     };
 
-    const engage = () => boot();
-    window.addEventListener("pointermove", engage, { once: true, passive: true });
-    window.addEventListener("scroll", engage, { once: true, passive: true });
-    window.addEventListener("touchstart", engage, { once: true, passive: true });
-    const quiet = window.setTimeout(boot, 4500);
-
-    // pause the loop while the hero is off screen — phones stay cool
-    const io = new IntersectionObserver(
-      ([entry]) => handle?.setActive(entry.isIntersecting),
-      { threshold: 0.02 },
-    );
-    io.observe(canvas);
-
-    // scroll drives the camera dolly and the slab's turn
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const h = window.innerHeight;
-        handle?.setScroll(Math.min(1, Math.max(0, window.scrollY / Math.max(h, 1))));
-        ticking = false;
-      });
+    const onMove = (event: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      lift.style.opacity = "1";
+      if (!queued) {
+        queued = true;
+        raf = requestAnimationFrame(apply);
+      }
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
 
+    const onLeave = () => {
+      lift.style.opacity = "0";
+    };
+
+    section.addEventListener("pointermove", onMove, { passive: true });
+    section.addEventListener("pointerleave", onLeave);
     return () => {
-      cancelled = true;
-      window.clearTimeout(quiet);
-      window.removeEventListener("pointermove", engage);
-      window.removeEventListener("scroll", engage);
-      window.removeEventListener("touchstart", engage);
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      handle?.dispose();
-      sceneRef.current = null;
-      canvas.remove();
+      cancelAnimationFrame(raf);
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* ------------------------------------------------------------ choreography */
-  // CSS does the entrance (see .hero-ready in index.css); one rAF listener
-  // drifts the copy as the page moves. No animation library on the LCP path.
-  useEffect(() => {
-    if (!started || startedRef.current) return;
-    startedRef.current = true;
-    sceneRef.current?.intro();
-  }, [started]);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    const copy = root?.querySelector<HTMLElement>(".hero-copy");
-    if (!copy) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const h = window.innerHeight;
-        const p = Math.min(1, Math.max(0, window.scrollY / Math.max(h, 1)));
-        copy.style.transform = `translate3d(0, ${-p * 40}px, 0)`;
-        copy.style.opacity = String(1 - p * 0.85);
-        ticking = false;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <section
-      ref={rootRef}
+      ref={sectionRef}
       id="top"
-      data-started={started ? "true" : "false"}
-      className={`hero ${started ? "hero-ready" : ""} relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-black`}
       aria-label="Introduction"
+      className={`hero ${started ? "hero-ready" : ""} relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black`}
     >
-      {/* concrete room, stage lights, gold-leaf mark */}
-      <div className="absolute inset-x-0 top-0 h-[58%] [@media(max-height:740px)_and_(max-width:767px)]:h-[46%] md:inset-0 md:h-auto" aria-hidden="true">
-        {useScene ? (
-          <>
-            {/* the still frame shows instantly and hands over to the live scene */}
-            <img
-              src="/images/hero-poster.webp"
-              alt=""
-              width={1200}
-              height={750}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-                sceneDrawn ? "opacity-0" : "opacity-100"
-              }`}
-            />
-            <div ref={stageRef} className="absolute inset-0 h-full w-full" />
-          </>
-        ) : (
+      {/* the crowd */}
+      <div className="hero-plate absolute inset-0">
+        <img
+          src="/images/hero-crowd-3168.webp"
+          alt=""
+          width={2000}
+          height={1116}
+          fetchPriority="high"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover [filter:brightness(0.92)_contrast(1.06)]"
+        />
+
+        {/* pointer light: the same frame, brighter, uncovered by a soft mask */}
+        <div
+          ref={liftRef}
+          aria-hidden="true"
+          className="absolute inset-0 opacity-0 transition-opacity duration-200"
+          style={{
+            maskImage:
+              "radial-gradient(circle 32vmax at var(--light-x, 27%) var(--light-y, 46%), rgba(0,0,0,0.9), rgba(0,0,0,0.35) 45%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(circle 32vmax at var(--light-x, 27%) var(--light-y, 46%), rgba(0,0,0,0.9), rgba(0,0,0,0.35) 45%, transparent 72%)",
+          }}
+        >
           <img
-            src="/images/hero-poster.webp"
+            src="/images/hero-crowd-3168.webp"
             alt=""
-            width={1200}
-            height={750}
-            className="h-full w-full object-cover"
+            width={2000}
+            height={1116}
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover [filter:brightness(1.28)_contrast(1.06)]"
           />
-        )}
-        {!webglOk && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(214,180,95,0.16),transparent_60%),radial-gradient(ellipse_at_50%_100%,rgba(255,26,16,0.08),transparent_55%)]" />
-        )}
-        {/* legibility scrims */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/45" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black via-black/80 to-transparent md:hidden" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_25%,rgba(0,0,0,0.72)_100%)]" />
-        <div className="absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-black via-black/55 to-transparent md:block" />
-      </div>
-
-      <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-[9vh] md:px-10 md:pb-[11vh]">
-        <div className="hero-copy">
-          <p className="hero-kicker mb-6 flex translate-y-4 items-center gap-3 font-sub text-[9px] font-bold uppercase tracking-[0.32em] text-gold opacity-0 md:gap-4 md:text-[11px] md:tracking-[0.45em]">
-            <span className="h-px w-8 bg-gold/60 md:w-10" aria-hidden="true" />
-            <span>
-              A Luxury Music Label — <span className="whitespace-nowrap">Los Angeles</span>
-            </span>
-          </p>
-
-          <h1 className="font-display leading-[0.88] text-white">
-            <span className="mask-line hero-line">
-              <span className="text-[clamp(2.4rem,7.2vw,6.4rem)]">BUILT FROM CONCRETE.</span>
-            </span>
-            <span className="mask-line hero-line">
-              <span className="text-[clamp(2.4rem,7.2vw,6.4rem)]">
-                FINISHED IN <span className="text-outline-gold">GOLD</span>
-                <span className="text-blood">.</span>
-              </span>
-            </span>
-          </h1>
-
-          <div className="mt-7 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
-            <p className="hero-sub max-w-md translate-y-4 text-sm leading-relaxed text-white/65 opacity-0 md:text-base">
-              Trap drums laid like concrete. Strings poured over the top like gold leaf.
-              3168 signs artists who treat sound like material.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 md:gap-4">
-              <button
-                type="button"
-                onClick={() => navigate("/artists")}
-                className="hero-cta inline-flex min-h-[50px] items-center rounded-full bg-gold px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-colors duration-300 hover:bg-gold-bright"
-              >
-                Meet the Roster
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/releases")}
-                className="hero-cta inline-flex min-h-[50px] items-center rounded-full border border-white/30 bg-black/45 px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-sm transition-colors duration-300 hover:border-gold hover:text-gold"
-              >
-                Latest Release
-              </button>
-            </div>
-          </div>
-
-          {/* editorial rule + index — the museum label under the piece */}
-          <div className="hero-meta mt-10 hidden items-center gap-8 border-t border-white/10 pt-5 opacity-0 md:flex">
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
-              Est. 3168 — South Central, LA
-            </span>
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
-              Four artists
-            </span>
-            <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-white/55">
-              Twelve releases
-            </span>
-            <span className="ml-auto font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold/80">
-              Sound like material
-            </span>
-          </div>
         </div>
+
+        {/* printed, not rendered */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")",
+          }}
+        />
       </div>
 
-      {/* scroll cue */}
-      <div
-        className="hero-scroll-cue pointer-events-none absolute bottom-5 left-1/2 z-10 -translate-x-1/2 opacity-0"
+      {/* the painted mark, upper left — a scrawl on the frame, not a logo */}
+      <img
+        src="/brand/logo-tag.png"
+        alt=""
+        width={383}
+        height={221}
         aria-hidden="true"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <span className="font-sub text-[9px] font-bold uppercase tracking-[0.4em] text-white/55">
-            Scroll
-          </span>
-          <span className="block h-9 w-px overflow-hidden bg-white/12">
-            <span className="block h-3 w-px animate-[cue_1.7s_ease-in-out_infinite] bg-gold" />
-          </span>
+        className="pointer-events-none absolute left-4 top-[104px] w-[132px] opacity-40 mix-blend-screen md:left-8 md:top-[124px] md:w-[190px]"
+      />
+
+      <p className="absolute left-4 top-[72px] z-10 font-mono text-[9px] uppercase tracking-[0.24em] text-white/60 md:left-8">
+        /Live
+      </p>
+      <p className="absolute right-4 top-[72px] z-10 hidden font-mono text-[9px] uppercase tracking-[0.24em] text-white/60 md:right-8 md:block">
+        Est. 3168 — Los Angeles
+      </p>
+
+      {/* the rule, and the line under it */}
+      <div className="absolute inset-x-4 bottom-[104px] z-10 h-px bg-white/35 md:inset-x-8 md:bottom-[116px]" aria-hidden="true" />
+
+      <div className="absolute inset-x-4 bottom-[112px] z-10 md:inset-x-8 md:bottom-[124px]">
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <h1 className="font-display text-[clamp(2.1rem,5.4vw,4.6rem)] leading-[0.92] text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]">
+              BUILT FROM CONCRETE.
+              <br />
+              FINISHED IN <span className="text-gold">GOLD</span>.
+            </h1>
+            <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.3em] text-white/70 md:text-[10px]">
+              Four artists · twelve releases · Los Angeles
+            </p>
+          </div>
+
+          <a
+            href="#releases"
+            className="absolute right-0 -top-8 hidden min-h-[44px] sm:inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-white transition-colors hover:text-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+          >
+            View more <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
-      <style>{`@keyframes cue { 0% { transform: translateY(-100%);} 100% { transform: translateY(300%);} }`}</style>
+
+      {/* newest release, above the rule, at the right */}
+      <a
+        href="/releases"
+        className="absolute right-4 bottom-[164px] z-10 hidden w-[196px] border border-white/25 bg-black/55 p-2.5 backdrop-blur-sm transition-colors hover:border-gold/70 lg:right-8 lg:bottom-[188px] lg:block"
+      >
+        <img
+          src={newest.image}
+          alt=""
+          width={1024}
+          height={1024}
+          loading="lazy"
+          className="aspect-square w-full object-cover"
+        />
+        <p className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.24em] text-gold">Latest</p>
+        <p className="mt-1 font-sub text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+          {newest.title}
+        </p>
+        <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/60">
+          {newest.artist} — {newest.year}
+        </p>
+      </a>
+
     </section>
   );
 }

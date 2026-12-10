@@ -1,6 +1,6 @@
 import { RELEASES } from "@/data/content";
 import Marquee from "@/components/Marquee";
-import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
+import Reveal, { MaskTitle } from "@/components/Reveal";
 import PlayButton from "@/components/PlayButton";
 import TiltCard from "@/components/TiltCard";
 
@@ -14,14 +14,19 @@ export default function Releases() {
   return (
     <section id="releases" className="relative bg-coal" aria-label="Releases">
       <Marquee
-        tag="Now Playing"
+        tag="Now playing"
         items={["ZEON — SUPER NOVA — OUT NOW", "KID MARROW — REDLINE"]}
         duration={26}
-        variant="outline"
+        variant="gold"
       />
 
-      <div className="mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-36">
-        <SectionTag label="The Catalog" />
+      <div className="mx-auto max-w-[1600px] px-4 pb-20 pt-12 md:px-8 md:pb-28 md:pt-16">
+        <div className="flex items-center gap-4 border-b border-white/10 pb-3">
+          <span className="h-1.5 w-1.5 bg-blood" aria-hidden="true" />
+          <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-white/70">/Catalog</span>
+          <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+          <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-white/40">04 records</span>
+        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-12 md:mt-14 md:grid-cols-24 md:gap-x-5">
           <div className="md:col-span-13">

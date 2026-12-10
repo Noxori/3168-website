@@ -10,60 +10,57 @@ interface MarqueeProps {
 }
 
 /**
- * Full-bleed horizontal marquee strip with a small-caps tag label
- * pinned to the left edge and a vertical divider before the scroller.
- * Duplicated track for a seamless loop; pauses on hover.
+ * A single-line ticker, contained to the page grid. The label sits in its own
+ * fixed cell, the track duplicates its content exactly once and travels half
+ * its own width, so the seam never jumps. Motion stops for reduced-motion users.
  */
 export default function Marquee({
   items,
   tag,
-  duration = 28,
+  duration = 30,
   variant = "gold",
   className = "",
-  separator = "◆",
+  separator = "·",
 }: MarqueeProps) {
-  const textClass =
-    variant === "gold"
-      ? "text-gold"
-      : variant === "red"
-        ? "text-blood"
-        : "text-outline-faint";
-
-  const row = (ariaHidden: boolean) => (
-    <div
-      aria-hidden={ariaHidden || undefined}
-      className="marquee-track flex shrink-0 items-center"
-      style={{ ["--marquee-duration" as string]: `${duration}s` }}
-    >
-      {items.map((item, i) => (
-        <Fragment key={i}>
-          <span className={`font-display whitespace-nowrap px-6 text-[clamp(2.2rem,5.5vw,4.5rem)] leading-none md:px-10 ${textClass}`}>
-            {item}
-          </span>
-          <span className={variant === "red" ? "text-gold/60" : "text-blood/80"} aria-hidden="true">
-            {separator}
-          </span>
-        </Fragment>
-      ))}
-    </div>
-  );
+  const tone =
+    variant === "gold" ? "text-gold" : variant === "red" ? "text-blood" : "text-white/45";
 
   return (
-    <div
-      className={`marquee-hover-pause flex w-full items-stretch overflow-hidden border-y border-coal-line bg-black ${className}`}
-      role="marquee"
-    >
-      {tag && (
-        <div className="flex shrink-0 items-center gap-3 border-r border-coal-line bg-coal px-4 py-4 md:px-6">
-          <span className="h-1.5 w-1.5 bg-blood" aria-hidden="true" />
-          <span className="font-sub text-[10px] font-bold uppercase tracking-[0.35em] text-white/70">
-            {tag}
-          </span>
+    <div className={`border-y border-white/10 bg-black ${className}`}>
+      <div className="mx-auto flex max-w-[1600px] items-stretch px-4 md:px-8">
+        {tag && (
+          <div className="flex shrink-0 items-center gap-3 border-r border-white/10 py-3 pr-4 md:pr-6">
+            <span className="h-1.5 w-1.5 shrink-0 bg-blood" aria-hidden="true" />
+            <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.24em] text-white/70">
+              {tag}
+            </span>
+          </div>
+        )}
+
+        <div className="relative min-w-0 flex-1 overflow-hidden pl-4 md:pl-6">
+          <div
+            className="marquee-track flex w-max items-center py-3"
+            style={{ ["--marquee-duration" as string]: `${duration}s` }}
+            aria-hidden="true"
+          >
+            {[0, 1].map(copy => (
+              <div key={copy} className="flex shrink-0 items-center">
+                {items.map((item, i) => (
+                  <Fragment key={`${copy}-${i}`}>
+                    <span
+                      className={`whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.26em] ${tone}`}
+                    >
+                      {item}
+                    </span>
+                    <span className="px-6 font-mono text-[10px] text-white/30" aria-hidden="true">
+                      {separator}
+                    </span>
+                  </Fragment>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      )}
-      <div className="flex min-w-0 flex-1 items-center overflow-hidden py-4">
-        {row(false)}
-        {row(true)}
       </div>
     </div>
   );

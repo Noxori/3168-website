@@ -1,14 +1,13 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router";
+import { Routes, Route, useLocation, Navigate } from "react-router";
 import Home from "./pages/Home";
-import ArtistsPage from "./pages/ArtistsPage";
 import ReleasesPage from "./pages/ReleasesPage";
 import MerchPage from "./pages/MerchPage";
-import ManifestoPage from "./pages/ManifestoPage";
 import ContactPage from "./pages/ContactPage";
 import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import { initSmoothScroll } from "./lib/motion";
+import PlayerBar from "./components/PlayerBar";
 
 export default function App() {
   const location = useLocation();
@@ -22,15 +21,21 @@ export default function App() {
   }, [location.pathname]);
 
   return (
-    <Routes>
+    <>
+      <div className="pb-[86px]">
+        <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/artists" element={<ArtistsPage />} />
+      {/* kept in the repo, unmounted: one commit brings them back */}
+      <Route path="/artists" element={<Navigate to="/releases" replace />} />
       <Route path="/releases" element={<ReleasesPage />} />
       <Route path="/merch" element={<MerchPage />} />
-      <Route path="/manifesto" element={<ManifestoPage />} />
+      <Route path="/manifesto" element={<Navigate to="/" replace />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/:slug" element={<Legal />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+        </Routes>
+      </div>
+      <PlayerBar />
+    </>
   );
 }
