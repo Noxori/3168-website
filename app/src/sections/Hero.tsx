@@ -151,7 +151,7 @@ export default function Hero({ started }: HeroProps) {
               <br />
               FINISHED IN <span className="text-gold">GOLD</span>.
             </h1>
-            <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.3em] text-white/70 md:text-[10px]">
+            <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.3em] text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.95)] md:text-[10px]">
               04 releases · Los Angeles · 2026
             </p>
           </div>
