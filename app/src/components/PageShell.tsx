@@ -12,6 +12,9 @@ interface PageShellProps {
 export default function PageShell({ title, children }: PageShellProps) {
   useEffect(() => {
     document.title = `${title} — 3168 Label`;
+    // each route declares itself canonical, not the home page
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (link) link.href = `${window.location.origin}${window.location.pathname}`;
   }, [title]);
 
   return (

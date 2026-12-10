@@ -170,7 +170,11 @@ export default function Legal() {
   }, [slug]);
 
   useEffect(() => {
-    if (doc) document.title = `${doc.title} — 3168 Label`;
+    if (doc) {
+      document.title = `${doc.title} — 3168 Label`;
+      const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (link) link.href = `${window.location.origin}${window.location.pathname}`;
+    }
     return () => {
       document.title = "3168 Label — Luxury Meets Street";
     };
