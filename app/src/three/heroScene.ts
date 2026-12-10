@@ -43,8 +43,8 @@ const RED = 0xff0000;
 
 /** Red light bleeding through hairline cracks — drawn once, used additively. */
 function crackTexture() {
-  const w = 1024;
-  const h = 512;
+  const w = 768;
+  const h = 384;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -66,14 +66,17 @@ function crackTexture() {
     const steps = Math.max(3, Math.floor(len / 12));
     for (let i = 0; i < steps; i++) {
       a += (rnd() - 0.5) * 0.55;
-      cx += Math.cos(a) * 12;
-      cy += Math.sin(a) * 12;
+      cx += Math.cos(a) * 9;
+      cy += Math.sin(a) * 9;
       ctx.lineTo(cx, cy);
     }
+    ctx.lineCap = "round";
+    // wide soft pass, then the hot line — far cheaper than a canvas shadow blur
+    ctx.lineWidth = width * 5;
+    ctx.strokeStyle = "rgba(255, 26, 16, 0.10)";
+    ctx.stroke();
     ctx.lineWidth = width;
-    ctx.strokeStyle = `rgba(255, 26, 16, ${0.35 + rnd() * 0.4})`;
-    ctx.shadowColor = "rgba(255, 26, 16, 0.9)";
-    ctx.shadowBlur = 9;
+    ctx.strokeStyle = `rgba(255, 60, 40, ${0.5 + rnd() * 0.35})`;
     ctx.stroke();
     if (depth > 0) {
       const branches = 2 + Math.floor(rnd() * 2);
@@ -516,7 +519,8 @@ export function createHeroScene(
   function loop() {
     if (disposed) return;
     frame++;
-    if (isSmall && frame % 2 === 0) {
+    // half rate everywhere: this scene is still, and 30fps keeps phones cool
+    if (frame % 2 === 0) {
       rafId = requestAnimationFrame(loop);
       return;
     }

@@ -7,6 +7,7 @@ import Releases from "@/sections/Releases";
 import Artists from "@/sections/Artists";
 import Connect from "@/sections/Connect";
 import Footer from "@/sections/Footer";
+import { armSound } from "@/lib/audio";
 
 export default function Home() {
   const [sceneReady, setSceneReady] = useState(false);
@@ -17,6 +18,13 @@ export default function Home() {
     const t = setTimeout(() => setSceneReady(true), 7000);
     return () => clearTimeout(t);
   }, []);
+
+  // the room tone starts when the gate lifts — or on the first gesture
+  useEffect(() => {
+    if (!started) return;
+    const schedule = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 400));
+    schedule(() => armSound(), { timeout: 2000 });
+  }, [started]);
 
   return (
     <>

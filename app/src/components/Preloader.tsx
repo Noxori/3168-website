@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/motion";
+import { useEffect, useRef, useState } from "react";
 
 interface PreloaderProps {
   /** external gate (the 3D scene) — the gate lifts when this turns true */
@@ -8,41 +7,22 @@ interface PreloaderProps {
 }
 
 /**
- * Brand gate. A single gold rule draws across the mark, then the curtain lifts.
- * No counter, no percentage: the wait is short enough to stay quiet about it.
- * The gate always releases — a stuck loader is worse than no loader.
+ * Brand gate. A gold rule draws across the mark, then the curtain lifts.
+ * No counter, no percentage, no animation library — CSS only, so the gate can
+ * never cost a frame on a slow phone, and always releases.
  */
-const MAX_HOLD_MS = 2200;
+const MAX_HOLD_MS = 450;
+const EXIT_MS = 600;
 
 export default function Preloader({ ready, onComplete }: PreloaderProps) {
   const [gone, setGone] = useState(false);
+  const [lifting, setLifting] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const ruleRef = useRef<HTMLSpanElement>(null);
   const doneRef = useRef(false);
   const reduced = useRef(
     typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-
-  const release = useCallback(() => {
-    if (reduced.current) {
-      onComplete();
-      return;
-    }
-    if (doneRef.current) return;
-    doneRef.current = true;
-    const root = rootRef.current;
-    if (!root) return;
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setGone(true);
-        onComplete();
-      },
-    });
-    tl.to(".preloader-mark", { opacity: 0, y: -14, duration: 0.45, ease: "power2.in" }, 0)
-      .to(".preloader-label", { opacity: 0, duration: 0.35, ease: "power1.in" }, 0)
-      .to(root, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, 0.18);
-  }, [onComplete]);
 
   useEffect(() => {
     if (reduced.current) {
@@ -51,31 +31,37 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
       onComplete();
       return;
     }
-    // the rule fills on its own clock; it never waits on the network
-    const fill = gsap.fromTo(
-      ruleRef.current,
-      { scaleX: 0 },
-      { scaleX: 1, duration: 1.1, ease: "power2.inOut" },
-    );
-    const hold = window.setTimeout(() => release(), MAX_HOLD_MS);
-    return () => {
-      fill.kill();
-      window.clearTimeout(hold);
-    };
-  }, [release, onComplete]);
+    const hold = window.setTimeout(() => setLifting(true), MAX_HOLD_MS);
+    return () => window.clearTimeout(hold);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
-    if (!ready || doneRef.current || reduced.current) return;
-    const t = window.setTimeout(() => release(), 220);
+    // the gate never waits on the 3D scene: the poster carries the hero, so
+    // the loader lifts on its own clock and the page is visible in ~1s
+    if (doneRef.current || reduced.current) return;
+    const t = window.setTimeout(() => setLifting(true), MAX_HOLD_MS);
     return () => window.clearTimeout(t);
-  }, [ready, release, onComplete]);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!lifting || doneRef.current) return;
+    doneRef.current = true;
+    const t = window.setTimeout(() => {
+      setGone(true);
+      onComplete();
+    }, EXIT_MS);
+    return () => window.clearTimeout(t);
+  }, [lifting, gone, onComplete]);
 
   if (gone) return null;
 
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black"
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black transition-transform duration-[600ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        lifting ? "-translate-y-full" : "translate-y-0"
+      }`}
       aria-hidden="true"
     >
       <img
@@ -83,16 +69,21 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
         alt=""
         width={383}
         height={221}
-        className="preloader-mark h-16 w-auto md:h-20"
+        className={`preloader-mark h-16 w-auto transition-all duration-500 md:h-20 ${
+          lifting ? "-translate-y-2 opacity-0" : "opacity-100"
+        }`}
       />
       <div className="mt-8 h-px w-[180px] overflow-hidden bg-white/12">
         <span
-          ref={ruleRef}
-          className="block h-px w-full origin-left bg-gold"
-          style={{ transform: "scaleX(0)" }}
+          className="block h-px w-full origin-left bg-gold transition-transform duration-[1100ms] ease-out"
+          style={{ transform: lifting ? "scaleX(1)" : "scaleX(0.15)" }}
         />
       </div>
-      <p className="preloader-label mt-5 font-sub text-[10px] font-bold uppercase tracking-[0.5em] text-white/55">
+      <p
+        className={`mt-5 font-sub text-[10px] font-bold uppercase tracking-[0.5em] text-white/55 transition-opacity duration-500 ${
+          lifting ? "opacity-0" : "opacity-100"
+        }`}
+      >
         3168 — Los Angeles
       </p>
     </div>

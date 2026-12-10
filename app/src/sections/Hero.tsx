@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { gsap } from "@/lib/motion";
 import type { HeroSceneHandle } from "@/three/heroScene";
 
 interface HeroProps {
@@ -26,8 +25,18 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
   });
   const navigate = useNavigate();
 
+  // phones and reduced-motion visitors get the poster: same frame, no GPU cost
+  const [useScene] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (window.innerWidth < 768) return false;
+    return webglOk;
+  });
+  const [sceneDrawn, setSceneDrawn] = useState(false);
+
   /* ---------------------------------------------------------------- 3D stage */
   useEffect(() => {
+    if (!useScene) return;
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -41,25 +50,38 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // a machine without WebGL still gets the full page — just not the slab
-    if (!webglOk) {
-      onSceneReady();
-      return;
-    }
 
-    // three.js is code-split: the page paints before the stage exists
+    // three.js is heavy: the poster carries the hero until the visitor engages
+    // (or a few quiet seconds pass), then the live stage fades in over it.
     let handle: HeroSceneHandle | null = null;
     let cancelled = false;
-    void import("@/three/heroScene")
-      .then(({ createHeroScene }) => {
-        if (cancelled) return;
-        handle = createHeroScene(canvas, { reducedMotion: reduced, onReady: onSceneReady });
-        sceneRef.current = handle;
-        if (startedRef.current) handle.intro();
-        if (cancelled) handle.dispose();
-      })
-      .catch(() => onSceneReady());
+    let booted = false;
 
+    const boot = () => {
+      if (booted || cancelled) return;
+      booted = true;
+      void import("@/three/heroScene")
+        .then(({ createHeroScene }) => {
+          if (cancelled) return;
+          handle = createHeroScene(canvas, {
+            reducedMotion: reduced,
+            onReady: () => {
+              setSceneDrawn(true);
+              onSceneReady();
+            },
+          });
+          sceneRef.current = handle;
+          if (startedRef.current) handle.intro();
+          if (cancelled) handle.dispose();
+        })
+        .catch(() => onSceneReady());
+    };
+
+    const engage = () => boot();
+    window.addEventListener("pointermove", engage, { once: true, passive: true });
+    window.addEventListener("scroll", engage, { once: true, passive: true });
+    window.addEventListener("touchstart", engage, { once: true, passive: true });
+    const quiet = window.setTimeout(boot, 4500);
 
     // pause the loop while the hero is off screen — phones stay cool
     const io = new IntersectionObserver(
@@ -83,6 +105,10 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(quiet);
+      window.removeEventListener("pointermove", engage);
+      window.removeEventListener("scroll", engage);
+      window.removeEventListener("touchstart", engage);
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       handle?.dispose();
@@ -93,68 +119,68 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
   }, []);
 
   /* ------------------------------------------------------------ choreography */
+  // CSS does the entrance (see .hero-ready in index.css); one rAF listener
+  // drifts the copy as the page moves. No animation library on the LCP path.
   useEffect(() => {
     if (!started || startedRef.current) return;
     startedRef.current = true;
     sceneRef.current?.intro();
-
-    const revealStatic = () => {
-      rootRef.current
-        ?.querySelectorAll<HTMLElement>(
-          ".hero-kicker, .hero-sub, .hero-cta, .hero-meta, .hero-scroll-cue",
-        )
-        .forEach((el) => {
-          el.style.opacity = "1";
-          el.style.transform = "none";
-        });
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      revealStatic();
-      return;
-    }
-
-    // if the entrance never plays, the copy still arrives
-    const failsafe = window.setTimeout(revealStatic, 3200);
-
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    tl.to(".hero-kicker", { opacity: 1, y: 0, duration: 0.7 }, 0.35)
-      .to(".hero-line > span", { y: "0%", duration: 1.15, stagger: 0.12 }, 0.55)
-      .to(".hero-sub", { opacity: 1, y: 0, duration: 0.8 }, 1.1)
-      .to(".hero-cta", { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, 1.3)
-      .to(".hero-meta", { opacity: 1, duration: 0.9, stagger: 0.08 }, 1.5)
-      .to(".hero-scroll-cue", { opacity: 1, duration: 0.9 }, 1.75);
-
-    // text drifts up and dims as the slab takes over
-    const ctx = gsap.context(() => {
-      gsap.to(".hero-copy", {
-        yPercent: -12,
-        opacity: 0.15,
-        ease: "none",
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-    }, rootRef);
-    return () => {
-      window.clearTimeout(failsafe);
-      ctx.revert();
-    };
   }, [started]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const copy = root?.querySelector<HTMLElement>(".hero-copy");
+    if (!copy) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const h = window.innerHeight;
+        const p = Math.min(1, Math.max(0, window.scrollY / Math.max(h, 1)));
+        copy.style.transform = `translate3d(0, ${-p * 40}px, 0)`;
+        copy.style.opacity = String(1 - p * 0.85);
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <section
       ref={rootRef}
       id="top"
-      className="relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-black"
+      data-started={started ? "true" : "false"}
+      className={`hero ${started ? "hero-ready" : ""} relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-black`}
       aria-label="Introduction"
     >
       {/* concrete room, stage lights, gold-leaf mark */}
       <div className="absolute inset-x-0 top-0 h-[58%] [@media(max-height:740px)_and_(max-width:767px)]:h-[46%] md:inset-0 md:h-auto" aria-hidden="true">
-        {webglOk && <div ref={stageRef} className="h-full w-full" />}
+        {useScene ? (
+          <>
+            {/* the still frame shows instantly and hands over to the live scene */}
+            <img
+              src="/images/hero-poster.webp"
+              alt=""
+              width={1200}
+              height={750}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                sceneDrawn ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <div ref={stageRef} className="absolute inset-0 h-full w-full" />
+          </>
+        ) : (
+          <img
+            src="/images/hero-poster.webp"
+            alt=""
+            width={1200}
+            height={750}
+            className="h-full w-full object-cover"
+          />
+        )}
         {!webglOk && (
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(214,180,95,0.16),transparent_60%),radial-gradient(ellipse_at_50%_100%,rgba(255,26,16,0.08),transparent_55%)]" />
         )}
@@ -196,14 +222,14 @@ export default function Hero({ started, onSceneReady }: HeroProps) {
               <button
                 type="button"
                 onClick={() => navigate("/artists")}
-                className="hero-cta inline-flex min-h-[50px] translate-y-4 items-center rounded-full bg-gold px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black opacity-0 transition-colors duration-300 hover:bg-gold-bright"
+                className="hero-cta inline-flex min-h-[50px] items-center rounded-full bg-gold px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-black transition-colors duration-300 hover:bg-gold-bright"
               >
                 Meet the Roster
               </button>
               <button
                 type="button"
                 onClick={() => navigate("/releases")}
-                className="hero-cta inline-flex min-h-[50px] translate-y-4 items-center rounded-full border border-white/20 px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white opacity-0 transition-colors duration-300 hover:border-gold hover:text-gold"
+                className="hero-cta inline-flex min-h-[50px] items-center rounded-full border border-white/30 bg-black/45 px-8 font-sub text-[11px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-sm transition-colors duration-300 hover:border-gold hover:text-gold"
               >
                 Latest Release
               </button>

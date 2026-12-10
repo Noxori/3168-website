@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { NAV_ITEMS } from "@/data/content";
-import { gsap } from "@/lib/motion";
+import SoundToggle from "@/components/SoundToggle";
 
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
@@ -42,37 +42,15 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // animate the mobile overlay in/out
+  // body scroll lock while the menu is open (the animation is CSS)
   useEffect(() => {
-    const el = overlayRef.current;
-    if (!el) return;
-    if (open) {
-      gsap.set(el, { display: "flex" });
-      gsap.fromTo(el, { yPercent: -100 }, { yPercent: 0, duration: 0.55, ease: "power4.inOut" });
-      gsap.fromTo(
-        ".mobile-nav-item",
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, delay: 0.3, ease: "power3.out" },
-      );
-      document.body.style.overflow = "hidden";
-    } else {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
       document.body.style.overflow = "";
-    }
+    };
   }, [open]);
 
-  const closeMenu = () => {
-    const el = overlayRef.current;
-    if (!el) return;
-    gsap.to(el, {
-      yPercent: -100,
-      duration: 0.45,
-      ease: "power3.in",
-      onComplete: () => gsap.set(el, { display: "none" }),
-    });
-    // eslint-disable-next-line react-hooks/immutability
-    document.body.style.overflow = "";
-    setOpen(false);
-  };
+  const closeMenu = () => setOpen(false);
 
   const go = (href: string) => (e: React.MouseEvent) => {
     if (!open) return; // let <Link> navigate normally
@@ -80,7 +58,7 @@ export default function Nav() {
     closeMenu();
     setTimeout(() => {
       window.location.assign(href);
-    }, 480);
+    }, 300);
   };
 
   return (
@@ -108,8 +86,6 @@ export default function Nav() {
               src="/brand/logo-tag.png"
               alt=""
               className="h-8 w-auto md:h-9"
-              width={383}
-              height={221}
             />
           </Link>
 
@@ -139,11 +115,19 @@ export default function Nav() {
               </li>
             ))}
             </ul>
+
+            <div className="hidden md:block">
+              <SoundToggle />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 md:hidden">
+            <SoundToggle />
           </div>
 
           <button
             type="button"
-            className="flex h-11 w-11 flex-col items-center justify-center gap-[6px] md:hidden"
+            className="-ml-1 flex h-11 w-11 flex-col items-center justify-center gap-[6px] md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => (open ? closeMenu() : setOpen(true))}
@@ -161,15 +145,25 @@ export default function Nav() {
       {/* mobile full-screen menu */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 z-[90] hidden flex-col items-start justify-center bg-black px-8"
+        className={`fixed inset-0 z-[90] flex flex-col items-start justify-center bg-black px-8 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] md:hidden ${
+          open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
+        }`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open}
         aria-label="Menu"
-        style={{ display: "none", paddingTop: "env(safe-area-inset-top)" }}
+        aria-hidden={!open}
+        inert={!open ? true : undefined}
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
         <ul className="flex flex-col gap-2">
             {NAV_ITEMS.map((item, i) => (
-            <li key={item.href} className="mobile-nav-item">
+            <li
+              key={item.href}
+              className={`mobile-nav-item transition-[transform,opacity] duration-500 ${
+                open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+              }`}
+              style={{ transitionDelay: open ? `${180 + i * 60}ms` : "0ms" }}
+            >
               <a
                 href={item.href}
                 onClick={go(item.href)}

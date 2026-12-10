@@ -1,4 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@500;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap');
+/* Self-hosted, latin subset, swap — no third-party request on the critical path */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/montserrat-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/open-sans-400.woff2') format('woff2');
+}
 
 @tailwind base;
 @tailwind components;
@@ -129,6 +150,63 @@
   }
   .page-enter:nth-child(2) {
     animation-delay: 80ms;
+  }
+
+  /* Hero entrance — desktop only: on phones the copy is painted immediately
+     (the poster and headline are the LCP, so nothing waits on an animation) */
+  @media (min-width: 768px) {
+  .hero-kicker,
+  .hero-sub,
+  .hero-cta,
+  .hero-meta,
+  .hero-scroll-cue {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .hero-line > span {
+    transition: transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .hero-line:nth-of-type(2) > span {
+    transition-delay: 120ms;
+  }
+  .hero-ready .hero-kicker {
+    opacity: 1;
+    transform: none;
+    transition-delay: 220ms;
+  }
+  .hero-ready .hero-line > span {
+    transform: translateY(0);
+    transition-delay: 340ms;
+  }
+  .hero-ready .hero-line:nth-of-type(2) > span {
+    transition-delay: 460ms;
+  }
+  .hero-ready .hero-sub {
+    opacity: 1;
+    transform: none;
+    transition-delay: 760ms;
+  }
+  .hero-ready .hero-cta {
+    opacity: 1;
+    transform: none;
+    transition-delay: 860ms;
+  }
+  .hero-ready .hero-cta:nth-of-type(2) {
+    transition-delay: 940ms;
+  }
+  .hero-ready .hero-meta {
+    opacity: 1;
+    transform: none;
+    transition-delay: 1000ms;
+  }
+  .hero-ready .hero-scroll-cue {
+    opacity: 1;
+    transform: none;
+    transition-delay: 1100ms;
+  }
   }
 
   /* Pointer-driven depth on cards (TiltCard) */

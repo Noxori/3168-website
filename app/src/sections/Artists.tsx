@@ -2,34 +2,34 @@ import { useEffect, useRef } from "react";
 import { ARTISTS } from "@/data/content";
 import Reveal, { MaskTitle, SectionTag } from "@/components/Reveal";
 import TiltCard from "@/components/TiltCard";
-import { gsap, ScrollTrigger } from "@/lib/motion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function Artists() {
   const featured = ARTISTS[0];
   const roster = ARTISTS.slice(1);
   const parallaxRef = useRef<HTMLDivElement>(null);
 
-  // scrub parallax on the featured portrait
+  // subtle parallax on the featured portrait — one rAF listener, no library
   useEffect(() => {
     const el = parallaxRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const img = el.querySelector("img");
     if (!img) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        img,
-        { y: -30 },
-        {
-          y: 30,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 },
-        },
-      );
-    }, el);
-    return () => ctx.revert();
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
+        img.style.transform = `translate3d(0, ${(p - 0.5) * 48}px, 0) scale(1.08)`;
+        ticking = false;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -79,7 +79,7 @@ export default function Artists() {
 
           <div className="flex flex-col justify-center md:col-span-11 md:col-start-14">
             <Reveal y={40}>
-              <span className="font-display text-6xl text-coal-line md:text-7xl" aria-hidden="true">
+              <span className="font-display text-6xl text-white/40 md:text-7xl" aria-hidden="true">
                 {featured.index}
               </span>
               <h3 className="font-display mt-2 text-6xl leading-none text-white md:text-7xl">

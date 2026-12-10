@@ -83,19 +83,19 @@ export default function Releases() {
                       <span className="font-sub text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
                         {release.type}
                       </span>
-                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/55 tabular-nums">
+                      <span className="font-sub text-[10px] font-bold tracking-[0.2em] text-white/60 tabular-nums">
                         {release.year}
                       </span>
                     </div>
                     <h3 className="font-display mt-3 text-3xl leading-none text-white md:text-4xl">
                       {release.title}
                     </h3>
-                    <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/55">
+                    <p className="mt-2 font-sub text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">
                       {release.artist}
                     </p>
 
                     <div className="mt-auto flex items-center gap-2 border-t border-coal-line pt-4">
-                      <span className="font-sub text-[9px] font-bold uppercase tracking-[0.28em] text-white/30">
+                      <span className="font-sub text-[9px] font-bold uppercase tracking-[0.28em] text-white/60">
                         Listen
                       </span>
                       <ul className="ml-auto flex items-center gap-1.5">
@@ -105,11 +105,15 @@ export default function Releases() {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              aria-label={`${release.title} on ${link.platform}`}
                               title={link.platform}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[9px] font-bold tracking-[0.05em] text-white/55 transition-colors duration-300 hover:border-gold hover:text-gold"
+                              className="flex h-8 w-8 items-center justify-center rounded-full border border-coal-line font-sub text-[9px] font-bold tracking-[0.05em] text-white/60 transition-colors duration-300 hover:border-gold hover:text-gold"
                             >
-                              {PLATFORM_MARK[link.platform] ?? link.platform.slice(0, 2)}
+                              <span aria-hidden="true">
+                                {PLATFORM_MARK[link.platform] ?? link.platform.slice(0, 2)}
+                              </span>
+                              <span className="sr-only">
+                                {release.title} on {link.platform}
+                              </span>
                             </a>
                           </li>
                         ))}
@@ -123,10 +127,10 @@ export default function Releases() {
         </div>
 
         <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2" y={24}>
-          <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/55">
+          <p className="font-sub text-[11px] font-bold uppercase tracking-[0.3em] text-white/60">
             Available on all streaming platforms<span className="text-gold">.</span>
           </p>
-          <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/25">
+          <p className="font-sub text-[10px] uppercase tracking-[0.25em] text-white/60">
             Links open the record on each service
           </p>
         </Reveal>

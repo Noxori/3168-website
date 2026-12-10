@@ -76,7 +76,7 @@ function ProductCard({ item }: { item: Product }) {
         />
         <div className="absolute left-3 top-3 flex gap-2">
           {item.badge && (
-            <span className="bg-blood px-2 py-1 font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-white">
+            <span className="bg-blood px-2 py-1 font-sub text-[9px] font-bold uppercase tracking-[0.22em] text-black">
               {item.badge}
             </span>
           )}
@@ -90,7 +90,7 @@ function ProductCard({ item }: { item: Product }) {
 
       <div className="flex flex-1 flex-col p-4 md:p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-sub text-[11px] font-bold uppercase leading-snug tracking-[0.12em] text-white md:text-xs">
+          <h2 className="font-sub text-[11px] font-bold uppercase leading-snug tracking-[0.12em] text-white md:text-xs">
             <a
               href="#drop-list"
               className={`decoration-gold decoration-1 underline-offset-4 transition-colors duration-300 ${
@@ -99,7 +99,7 @@ function ProductCard({ item }: { item: Product }) {
             >
               {item.name}
             </a>
-          </h3>
+          </h2>
           <span className="font-display shrink-0 text-xl leading-none text-gold tabular-nums md:text-2xl">
             ${item.price}
           </span>
@@ -120,14 +120,11 @@ function PromoTile() {
     <a
       href="#drop-list"
       className="group flex min-h-[280px] flex-col justify-between bg-blood p-6 transition-colors duration-300 hover:bg-[#e60d0d] md:p-8"
-      aria-label="Drop 001 — join the list"
     >
       <img
         src="/brand/logo-tag.png"
         alt=""
-        width={383}
-        height={221}
-        className="h-14 w-auto brightness-0 invert md:h-16"
+        className="h-14 w-auto object-contain brightness-0 invert md:h-16"
       />
       <div>
         <p className="font-display text-3xl leading-[0.95] text-white md:text-4xl">
@@ -135,10 +132,10 @@ function PromoTile() {
           <br />
           WORN WORLDWIDE.
         </p>
-        <p className="mt-4 font-sub text-[9px] font-bold uppercase tracking-[0.3em] text-white/85">
+        <p className="mt-4 font-sub text-[9px] font-bold uppercase tracking-[0.3em] text-black">
           3168 Label · Merch Division
         </p>
-        <span className="mt-6 inline-flex items-center gap-2 font-sub text-[10px] font-bold uppercase tracking-[0.24em] text-white underline decoration-white/50 underline-offset-4">
+        <span className="mt-6 inline-flex items-center gap-2 font-sub text-[10px] font-bold uppercase tracking-[0.24em] text-black underline decoration-black/50 underline-offset-4">
           Get the drop first
           <span aria-hidden="true">→</span>
         </span>

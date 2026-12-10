@@ -11,8 +11,6 @@ export default function Footer() {
               src="/brand/logo-tag.png"
               alt="3168 Label"
               className="h-12 w-auto"
-              width={383}
-              height={221}
             />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/50">
               A luxury music label redefining urban sound and street culture.
