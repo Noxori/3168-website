@@ -1,0 +1,48 @@
+name: Design gate
+
+# Renders the built site and runs the Impeccable detector over every route.
+# Any finding fails the run, so a regression shows up as a red check on the
+# commit that caused it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: design-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  impeccable:
+    name: Impeccable detector
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Browser for the detector
+        run: google-chrome --version || chromium --version || chromium-browser --version
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run gate
+
+      - name: Upload findings when the gate fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-gate
+          path: app/dist/public/index.html
+          retention-days: 3
+          if-no-files-found: ignore
