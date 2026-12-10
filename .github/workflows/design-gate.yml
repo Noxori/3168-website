@@ -44,9 +44,8 @@ jobs:
     needs: impeccable
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
+    # the Vercel project's root directory is app/, so the CLI runs from the
+    # repo root and applies that itself
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
@@ -78,6 +77,7 @@ jobs:
 
       - run: npm ci
         if: steps.auth.outputs.ready == 'true'
+        working-directory: app
 
       - name: Deploy
         if: steps.auth.outputs.ready == 'true'
