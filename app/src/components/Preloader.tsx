@@ -12,7 +12,7 @@ interface PreloaderProps {
  * never cost a frame on a slow phone, and always releases.
  */
 const MAX_HOLD_MS = 450;
-const EXIT_MS = 600;
+const EXIT_MS = 700; // matches the CSS gate duration
 
 export default function Preloader({ ready, onComplete }: PreloaderProps) {
   const [gone, setGone] = useState(false);
@@ -59,7 +59,7 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black transition-transform duration-[600ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black transition-transform duration-700 ease-gate ${
         lifting ? "-translate-y-full" : "translate-y-0"
       }`}
       aria-hidden="true"
@@ -75,7 +75,7 @@ export default function Preloader({ ready, onComplete }: PreloaderProps) {
       />
       <div className="mt-8 h-px w-[180px] overflow-hidden bg-white/12">
         <span
-          className="block h-px w-full origin-left bg-gold transition-transform duration-[1100ms] ease-out"
+          className="block h-px w-full origin-left bg-gold transition-transform duration-1000 ease-out"
           style={{ transform: lifting ? "scaleX(1)" : "scaleX(0.15)" }}
         />
       </div>

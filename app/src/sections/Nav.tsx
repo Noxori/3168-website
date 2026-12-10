@@ -122,7 +122,7 @@ export default function Nav() {
 
       {/* mobile menu */}
       <div
-        className={`fixed inset-0 z-[90] flex flex-col justify-center bg-black px-6 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:hidden ${
+        className={`fixed inset-0 z-[90] flex flex-col justify-center bg-black px-6 transition-transform duration-500 ease-gate lg:hidden ${
           open ? "translate-y-0" : "pointer-events-none -translate-y-full"
         }`}
         role="dialog"

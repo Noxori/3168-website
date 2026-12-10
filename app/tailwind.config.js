@@ -66,6 +66,9 @@ module.exports = {
         body: ['"Open Sans"', "sans-serif"],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
+      transitionTimingFunction: {
+        gate: "cubic-bezier(0.76, 0, 0.24, 1)",
+      },
       gridTemplateColumns: {
         24: "repeat(24, minmax(0, 1fr))",
       },
