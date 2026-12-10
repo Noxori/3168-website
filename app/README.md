@@ -49,6 +49,23 @@ Design decisions the detector enforces, all learnt the hard way:
 - `.impeccable/config.json` holds two waivers: the marquee (intended, pauses under reduced
   motion) and Open Sans (the brand's body face). Add a waiver only with a reason.
 
+## Deploying
+
+Production is `https://3168-website.vercel.app`. Shipping goes through CI, never a
+push by itself: the `Design gate` workflow deploys only when the detector job on the
+same commit is green (`.github/workflows/design-gate.yml`).
+
+What it needs, set once on the repo:
+
+| Name | Kind | What it is |
+|---|---|---|
+| `VERCEL_TOKEN` | secret | Vercel token with deploy rights on the project |
+| `VERCEL_ORG_ID` | variable | team or user id |
+| `VERCEL_PROJECT_ID` | variable | project id |
+
+Without the secret the deploy job warns and ships nothing; the site keeps its current
+build until the next green run.
+
 ## Layout
 
 ```
