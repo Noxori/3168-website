@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatTime, subscribe, toggle, next, previous, type PlayerState, type Track, TRACKS } from "@/lib/audio";
+import { ensureMetadata, formatTime, subscribe, toggle, next, previous, type PlayerState, type Track, TRACKS } from "@/lib/audio";
 
 /**
  * The fixed bottom player. Dashed hairline frame, mono type, prev / play / next,
@@ -11,6 +11,8 @@ export default function PlayerBar() {
 
   useEffect(() => {
     const unsubscribe = subscribe(setState);
+    // read the track's metadata on mount so the time never reads 0:00 / 0:00
+    void ensureMetadata();
     return () => {
       unsubscribe();
     };
@@ -94,7 +96,9 @@ export default function PlayerBar() {
               <path d="M9.8 5l3.6 4M13.4 5l-3.6 4" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
             )}
           </svg>
-          <span className="hidden sm:inline">{state.playing ? "Sound on" : "Sound off"}</span>
+          <span className="hidden sm:inline">
+            {state.playing ? "Sound on" : state.muted ? "Sound off" : "Paused"}
+          </span>
         </button>
       </div>
     </div>

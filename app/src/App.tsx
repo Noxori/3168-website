@@ -22,7 +22,7 @@ export default function App() {
 
   return (
     <>
-      <div className="pb-[86px]">
+      <div style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom))" }}>
         <Routes>
       <Route path="/" element={<Home />} />
       {/* kept in the repo, unmounted: one commit brings them back */}

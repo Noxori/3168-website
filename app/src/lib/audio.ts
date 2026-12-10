@@ -83,7 +83,9 @@ function element() {
   if (el) return el;
   const track = TRACKS[state.index];
   el = new Audio(track.src);
-  el.preload = "none";
+  // metadata only: enough to know the running time without pulling the audio
+  el.preload = "metadata";
+  el.load();
   el.volume = 0;
   el.addEventListener("timeupdate", () => {
     state.time = el?.currentTime ?? 0;
@@ -125,6 +127,15 @@ function fadeTo(target: number, done?: () => void) {
     else done?.();
   };
   fadeRaf = requestAnimationFrame(step);
+}
+
+/** Create the element with metadata only, so the duration is known up front. */
+export function ensureMetadata() {
+  const audio = element();
+  if (audio.preload !== "metadata") {
+    audio.preload = "metadata";
+    audio.load();
+  }
 }
 
 export async function play(): Promise<boolean> {

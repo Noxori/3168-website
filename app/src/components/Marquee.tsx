@@ -37,7 +37,15 @@ export default function Marquee({
           </div>
         )}
 
-        <div className="relative min-w-0 flex-1 overflow-hidden pl-4 md:pl-6">
+        <div
+          className="relative min-w-0 flex-1 overflow-hidden pl-4 md:pl-6"
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 28px), transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 28px), transparent 100%)",
+          }}
+        >
           <div
             className="marquee-track flex w-max items-center py-3"
             style={{ ["--marquee-duration" as string]: `${duration}s` }}
