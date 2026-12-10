@@ -19,7 +19,35 @@ npm run build    # → dist/public
 npm run preview  # serve the build locally
 npm run lint
 npm run check    # type-check
+npm run gate     # design gate — see below
+npm run verify   # check + lint + build + gate, the full pass before a push
 ```
+
+## The design gate
+
+`npm run gate` serves `dist/public` and runs the [Impeccable](https://impeccable.style)
+detector over every route at 1280 and 390, failing on any finding. Build first — the gate
+scans what ships, not the source.
+
+```bash
+npm run build && npm run gate          # every route, both widths
+npm run gate -- --quick                # one width per route, for a fast check
+GATE_PARALLEL=2 npm run gate           # fewer browsers at once
+```
+
+Exit codes are the detector's own: `0` clean, `2` findings, `1` a route could not be
+scanned (usually no Chrome on the box). Every push and pull request runs it in
+`.github/workflows/design-gate.yml`; the check goes red on the commit that broke it.
+
+Design decisions the detector enforces, all learnt the hard way:
+
+- Nothing functional below **11px**; non-interactive smallprint may sit at 10px.
+- No text below **white/55** on black (6.3:1). The opacity ramp runs 55 → 85 in seven steps.
+- Text on `bg-blood` is **black** (5.2:1); white on #FF0000 is 4.0 and fails.
+- No kicker label above a heading, no tracked-caps eyebrow chip above an h1, and no
+  heading-level skips.
+- `.impeccable/config.json` holds two waivers: the marquee (intended, pauses under reduced
+  motion) and Open Sans (the brand's body face). Add a waiver only with a reason.
 
 ## Layout
 
